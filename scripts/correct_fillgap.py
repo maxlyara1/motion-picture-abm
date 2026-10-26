@@ -22,6 +22,10 @@ FIX = [
     ("Home Alone III (1997)",                                           9714,  "Home Alone 3",                                   "1997", 0, 0.70, "ok"),
     ("Wes Craven's Wishmaster (1997)",                                  10351, "Wishmaster",                                     "1997", 0, 0.72, "ok"),
     ("Met Opera — Agrippina (2020)",                                    616154, "The Metropolitan Opera: Agrippina",            "2020", 0, 0.75, "ok"),
+    # eye-review 26.10: три реальных ошибки (низкий sim / wrong-id)
+    ("Frankenstein (1994)",                                             3036,  "Mary Shelley's Frankenstein",                  "1994", 0, 0.95, "ok"),
+    ("Her (2014)",                                                      152601, "Her",                                          "2013", 0, 0.95, "ok"),
+    ("Pokemon 2000 (2000)",                                             12599, "Pokémon the Movie 2000",                        "1999", 0, 0.95, "ok"),
 ]
 FIX_IDS = {t: cid for t, cid, *_ in FIX}
 NOMATCH_TITLES = {"Toy Story 3D Double Feature (2009)"}  # оставить как no-match

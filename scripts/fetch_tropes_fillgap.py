@@ -121,6 +121,15 @@ def keywords(cid):
             return []
     return []
 
+def gen_gap_from_feat():
+    """Если gap_films.json нет — построить из feature_table: фильмы с пустым imdb_tconst."""
+    out = []
+    with open(FEAT, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if not (r.get("imdb_tconst") or "").strip():
+                out.append({"title": r["title"], "year": str(r.get("year", ""))})
+    return out
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT))
@@ -131,7 +140,13 @@ def main():
     if not V3_KEY:
         print("NO v3 KEY", file=sys.stderr); sys.exit(2)
 
-    gap = json.load(open(GAP, encoding="utf-8"))
+    if not GAP.exists():
+        gap = gen_gap_from_feat()
+        GAP.parent.mkdir(parents=True, exist_ok=True)
+        GAP.write_text(json.dumps(gap, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"gap_films.json missing -> generated {len(gap)} gap films from feature_table", file=sys.stderr)
+    else:
+        gap = json.load(open(GAP, encoding="utf-8"))
     if args.limit: gap = gap[:args.limit]
     print(f"gap films: {len(gap)}  (proxy={PROXY})", file=sys.stderr)
 

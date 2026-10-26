@@ -43,8 +43,26 @@ motion-picture-abm/
 | `bom_weekly_1981_2020.csv` | 138 577 (2 063 недели) | Недельные чарты Box Office Mojo, 1981W05-2020W52 | `week_id`, `rank`, `weekly_gross_usd`, `decay_rate_pct`, `theaters_count`, `theaters_change`, `per_theater_avg_usd`, `total_gross_usd`, `week_in_release`, `distributor` |
 | `imdb_movies_1982_2020.csv` | 348 592 фильмов | Официальные датасеты IMDb, 1982-2020; режиссёры у 94,7%, топ-5 актёров у 73,4% | `tconst`, `primary_title`, `year`, `runtime_minutes`, `genres`, `average_rating`, `num_votes`, `directors`, `top5_cast` |
 | `the_numbers_profiles_1982_2020.csv` | 3 900 фильмов | Профили The Numbers (топ года), 1982-2020 | `production_budget_usd`, `opening_weekend_usd`, `domestic_gross_usd`, `international_gross_usd`, `worldwide_gross_usd`, `domestic_share_pct`, `legs`, `opening_theaters`, `max_theaters`, `mpaa_rating` |
+| `dataset_full_with_tropes.csv` | 3 900 | 98,6% с тропами | Объединённый: 33 признака + `tmdb_id`, `tmdb_title`, `n_keywords`, `keyword_names` |
 
 Три датасета стыкуются по названию/году: IMDb даёт метаданные и спросовые сигналы (рейтинги, голоса, режиссёры и составы), The Numbers — экономику фильма (бюджет,legs, доли территорий), BOM — недельную динамику проката (сход, экраны, ранги).
+
+---
+
+## Тропы фильмов (TMDB keywords)
+
+К 3900 фильмам добавлены тропы (keyword-теги TMDB): основной охват — по `imdb_tconst` (`fetch_tropes.py`), добор для 319 фильмов без tconst — по названию (`fetch_tropes_fillgap.py`). Итог — `dataset_full_with_tropes.csv` (признаки + тропы в одной таблице, 98,6% покрыто).
+
+Промежуточные артефакты (`feature_table_*.csv`, `tropes.csv`, `tropes_fillgap.csv`, `gap_films.json`) в репозиторий не входят — воспроизводятся пайплайном.
+
+```bash
+python scripts/run_pipeline.py              # проверка готового датасета (validate)
+python scripts/run_pipeline.py --full       # полный прогон (нужен ключ TMDB + локальный прокси)
+python scripts/run_pipeline.py --smoke 5    # проверка API (ключ/прокси) на 5 фильмах
+python scripts/run_pipeline.py --step NAME  # один шаг независимо
+```
+
+Ключ TMDB хранится вне репо (`~/.openclaw/credentials/tmdb-api-key`), запросы идут через локальный прокси (`TMDB_PROXY`, по умолчанию `http://127.0.0.1:7890`).
 
 ---
 
