@@ -13,7 +13,7 @@ import time
 from typing import Any, Dict, List, Tuple
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from extract_weekly_boxoffice import parse_bom_weekly_table  # noqa: E402
+from parse_bom_weekly import parse_bom_weekly_table  # noqa: E402
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
 RAW = BASE / "data" / "raw" / "bom_weekly"
