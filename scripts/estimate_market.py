@@ -2,7 +2,7 @@
 """Оценка эмпирических параметров кинорынка США для агентной модели производства.
 
 Скрипт воспроизводимо считает из витрин `data/processed/` и `data/sources/` параметры,
-на которых работает имитационная модель киностудии, и строит 3 обзорных графика:
+на которых работает имитационная модель агента "Производитель медиапродукта", и строит 3 обзорных графика:
 
 1. прокатная динамика (сезонность, длительность, legs, затухание);
 2. влияние истории команды (режиссер, сценаристы, актеры) и жанровая специализация;
@@ -740,7 +740,7 @@ def genre_specialization() -> dict:
                 r(hits / n_tr),
                 r(wilson(int(hits), n_tr)),
                 n_tr,
-                "доля фильмов (начиная с 4-го), содержащих модальный жанр человека по предыдущим фильмам",
+                "доля фильмов (начиная с 4-го), содержащих главный жанр человека по предыдущим фильмам",
             ),
         }
     return out
@@ -760,18 +760,20 @@ def pg13_analysis(d: pd.DataFrame, s: pd.DataFrame) -> dict:
     win = CFG.pg13_window_years
     x["regime"] = np.where(t < cut, "pre", np.where(t < cut + win, "post_3y", "later"))
 
+    pre_pg13 = x[(x["regime"] == "pre") & (x["rating4"] == "PG-13")]
+    x_clean = x[~((x["year"] < CFG.pg13_intro_year) & (x["rating4"] == "PG-13"))]
+
     shares = {}
     for reg in ["pre", "post_3y"]:
-        g = x[(x["regime"] == reg) & x["rating4"].isin(RATINGS)]
+        g = x_clean[(x_clean["regime"] == reg) & x_clean["rating4"].isin(RATINGS)]
         n = len(g)
         shares[reg] = {"n": int(n)}
         for rt in RATINGS:
             k = int((g["rating4"] == rt).sum())
             shares[reg][rt] = {"film_share": r(k / n)}
 
-    pre_pg13 = x[(x["regime"] == "pre") & (x["rating4"] == "PG-13")]
     by_year = {}
-    for yv, g in x[x["rating4"].isin(RATINGS)].groupby("year"):
+    for yv, g in x_clean[x_clean["rating4"].isin(RATINGS)].groupby("year"):
         by_year[int(yv)] = {rt: r(float((g["rating4"] == rt).mean())) for rt in RATINGS}
         by_year[int(yv)]["n"] = int(len(g))
 
@@ -1001,6 +1003,7 @@ def make_figures(res: dict, d: pd.DataFrame) -> list[str]:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({
         "font.size": 9.5,
@@ -1025,8 +1028,10 @@ def make_figures(res: dict, d: pd.DataFrame) -> list[str]:
     bars = ax2.bar(ws, [se["wide_openings_share_by_week_of_year"][k] for k in ws], alpha=0.22, color="#7f7f7f", label="доля стартов широких релизов", zorder=1)
     ax1.set_zorder(ax2.get_zorder() + 1)
     ax1.patch.set_visible(False)
-    ax1.set_xlim(1, 52)
-    ax1.set_ylim(0.45, 2.08)
+    ax1.set_xlim(0.3, 52.7)
+    ax1.set_ylim(0.42, 2.08)
+    ax2.set_ylim(0.0, 0.036)
+    ax2.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y * 100:.1f}%"))
     ax1.set_xlabel("неделя года")
     ax1.set_ylabel("индекс емкости (среднее года = 1)")
     ax2.set_ylabel("доля стартов")
@@ -1049,7 +1054,7 @@ def make_figures(res: dict, d: pd.DataFrame) -> list[str]:
     ax1.annotate(
         "Спад сентября\n(нед. 37)",
         xy=(37, idx_all[37]),
-        xytext=(31.0, 0.50),
+        xytext=(30.5, 0.49),
         fontsize=8.2,
         fontweight="bold",
         color="#0f172a",
@@ -1073,7 +1078,7 @@ def make_figures(res: dict, d: pd.DataFrame) -> list[str]:
     ax1.annotate(
         "Рождество\n(нед. 52)",
         xy=(52, idx_all[52]),
-        xytext=(44.5, 1.88),
+        xytext=(44.2, 1.88),
         fontsize=8.2,
         fontweight="bold",
         color="#0f172a",
@@ -1116,6 +1121,7 @@ def make_figures(res: dict, d: pd.DataFrame) -> list[str]:
     ax.set_xlim(min(yrs) - 0.8, max(yrs) + 0.8)
     ax.set_ylim(0.0, 1.15)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{int(round(y * 100))}%"))
     ax.set_xlabel("год")
     ax.set_ylabel("доля фильмов топ-100 с рейтингом MPAA")
     ax.set_title("Структура рейтингов MPAA в топ-100 проката США\n1982-2019 (без 2020 г.)", fontweight="bold", pad=8)
@@ -1129,6 +1135,16 @@ def make_figures(res: dict, d: pd.DataFrame) -> list[str]:
     # 3. Пятилетние доли топ-8 жанров: выборка топ-100 vs все фильмы IMDb (>= 1 000 голосов)
     seg = res["market_structure"]["genre_segmentation_5yr"]
     top_genres = ["Comedy", "Drama", "Action", "Adventure", "Thriller", "Horror", "Sci-Fi", "Animation"]
+    genre_titles_ru = {
+        "Comedy": "Комедия",
+        "Drama": "Драма",
+        "Action": "Боевик",
+        "Adventure": "Приключения",
+        "Thriller": "Триллер",
+        "Horror": "Ужасы",
+        "Sci-Fi": "Фантастика",
+        "Animation": "Анимация",
+    }
     bins = seg["periods_5yr_order"]
     five_yr = seg["five_year_periods"]
     x_pos = np.arange(len(bins))
@@ -1157,7 +1173,7 @@ def make_figures(res: dict, d: pd.DataFrame) -> list[str]:
         y_imdb = [five_yr[b]["imdb_theatrical_1000v"]["film_incidence"][genre] * 100.0 for b in bins]
         ax.plot(x_pos, y_top, marker="o", ms=4.5, lw=2.0, color="#1f77b4", label=lbl_top)
         ax.plot(x_pos, y_imdb, marker="s", ms=4.2, lw=1.8, ls="--", color="#d62728", label=lbl_imdb)
-        ax.set_title(genre, fontweight="bold", pad=6)
+        ax.set_title(genre_titles_ru[genre], fontweight="bold", pad=6)
         ax.grid(alpha=0.28)
         ax.set_ylim(0.0, y_ceil)
         ax.set_xticks(x_pos)
@@ -1166,8 +1182,8 @@ def make_figures(res: dict, d: pd.DataFrame) -> list[str]:
             ax.set_ylabel("% фильмов")
 
     handles, labels = axes_flat[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.958), ncol=2, frameon=True, framealpha=0.95, fontsize=9.5)
-    fig.suptitle("Жанровая структура по пятилеткам (1982-2020): топ-100 проката США против всех фильмов IMDb", fontsize=12, fontweight="bold", y=0.994)
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.946), ncol=2, frameon=True, framealpha=0.95, fontsize=9.5)
+    fig.suptitle("Жанровая структура по пятилеткам (1982-2020): топ-100 проката США против всех фильмов IMDb", fontsize=12, fontweight="bold", y=0.986)
     fig.tight_layout(rect=[0.01, 0.01, 0.99, 0.905])
     fig.savefig(FIG_DIR / "genre_shares_5yr.png", dpi=180)
     plt.close(fig)

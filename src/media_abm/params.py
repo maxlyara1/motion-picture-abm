@@ -1,4 +1,4 @@
-"""Загрузка параметров модели киностудии.
+"""Загрузка параметров модели агента "Производитель медиапродукта".
 
 Все параметры модели читаются из трех файлов JSON:
 - ``data/processed/market_estimates.json`` - оценки по данным (``scripts/estimate_market.py``);
@@ -191,9 +191,6 @@ class SeasonParams:
         pos = (open_woy - 1 + np.arange(len(self.weights))) % w
         return float(np.log(np.sum(self.weights * self.index[pos])))
 
-    def gross_shift(self, open_woy: int) -> float:
-        return self.elasticity * (self.ln_capacity(open_woy) - self.center)
-
 
 @dataclass(frozen=True)
 class EconomicsParams:
@@ -206,7 +203,6 @@ class EconomicsParams:
     pa_ratio: YearSeries
     negative_cost_musd: YearSeries
     total_cost_musd: YearSeries
-    member_releases: YearSeries
     wide_releases_per_major: float
     usd_per_musd: float
 
@@ -403,9 +399,8 @@ def build_model_params(
     py, pv = _year_series(lit.get("marketing", "pa_to_negative_ratio_derived"))
     costs = lit.get("mpaa_average_cost_musd", "values")
     ny, nv = _year_series(costs, "negative")
-    ay, av = _year_series(costs, "ads")
-    pry, prv = _year_series(costs, "prints")
-    my, mv = _year_series(costs, "releases")
+    _, av = _year_series(costs, "ads")
+    _, prv = _year_series(costs, "prints")
     ms = ("market_structure",)
     aw = ("ancillary_windows",)
     economics = EconomicsParams(
@@ -418,7 +413,6 @@ def build_model_params(
         pa_ratio=YearSeries("pa_ratio", py, pv),
         negative_cost_musd=YearSeries("negative_cost", ny, nv),
         total_cost_musd=YearSeries("total_cost", ny, nv + av + prv),
-        member_releases=YearSeries("member_releases", my, mv),
         wide_releases_per_major=float(c.value(*ms, f"wide_releases_per_major_per_year_{epoch.key}")),
         usd_per_musd=USD_PER_MUSD,
     )
@@ -531,7 +525,3 @@ def build_model_params(
 @lru_cache(maxsize=None)
 def cached_sources() -> Sources:
     return load_sources()
-
-
-def is_finite(x: float) -> bool:
-    return x is not None and math.isfinite(x)

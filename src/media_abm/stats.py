@@ -1,16 +1,13 @@
-"""Статистические примитивы: распределения, концентрация, хвосты и регрессии."""
+"""Статистические примитивы: распределения, концентрация и регрессии."""
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
 from scipy import optimize, stats
 
-DEFAULT_TAIL_MIN_N = 50
-DEFAULT_TAIL_XMIN_GRID = 400
 MAX_ITER_MLE = 5000
 SIGMA_CLIP_EPS = 1e-6
 
@@ -33,34 +30,6 @@ def top_share(values: np.ndarray | Sequence[float], frac: float) -> float:
         return float("nan")
     k = max(1, int(round(frac * len(x))))
     return float(x[:k].sum() / x.sum())
-
-
-def powerlaw_alpha(
-    values: np.ndarray | Sequence[float],
-    tail_min_n: int = DEFAULT_TAIL_MIN_N,
-    tail_xmin_grid: int = DEFAULT_TAIL_XMIN_GRID,
-) -> float:
-    """Оценка индекса хвоста alpha в нотации CCDF по Clauset, Shalizi, Newman (2009)."""
-    s = np.sort(np.asarray(values, dtype=float))
-    s = s[s > 0]
-    if len(s) <= tail_min_n:
-        return float("nan")
-    cands = np.unique(s[: len(s) - tail_min_n])
-    if len(cands) > tail_xmin_grid:
-        cands = np.quantile(cands, np.linspace(0, 1, tail_xmin_grid))
-    best_ks, best_a = np.inf, float("nan")
-    for xm in cands:
-        t = s[s >= xm]
-        n = len(t)
-        if n < tail_min_n:
-            continue
-        a = 1 + n / np.sum(np.log(t / xm))
-        emp = np.arange(n) / n
-        theo = 1 - (t / xm) ** (1 - a)
-        ks = np.max(np.abs(emp - theo))
-        if ks < best_ks:
-            best_ks, best_a = ks, a
-    return float(best_a - 1)
 
 
 @dataclass
@@ -173,7 +142,6 @@ def truncated_normal_mle(
     bse = None
     if compute_se:
         try:
-            import statsmodels.api as sm
             from statsmodels.base.model import GenericLikelihoodModel
 
             class _SMTrunc(GenericLikelihoodModel):
@@ -199,11 +167,8 @@ def truncated_normal_mle(
 
 
 __all__ = [
-    "DEFAULT_TAIL_MIN_N",
-    "DEFAULT_TAIL_XMIN_GRID",
     "gini",
     "top_share",
-    "powerlaw_alpha",
     "ols_fit",
     "OLSResult",
     "truncated_normal_mle",

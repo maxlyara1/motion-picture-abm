@@ -1,4 +1,4 @@
-"""Тесты ключевых механизмов агентной модели киностудий."""
+"""Тесты ключевых механизмов модели агента "Производитель медиапродукта"."""
 
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ def test_year_series_interpolation_and_no_extrapolation(base_params) -> None:
         series.at(1991)
 
     econ = base_params.economics
-    for attr in ("pa_ratio", "negative_cost_musd", "total_cost_musd", "member_releases"):
+    for attr in ("pa_ratio", "negative_cost_musd", "total_cost_musd"):
         ys = getattr(econ, attr)
         assert math.isfinite(ys.at(1980))
         assert math.isfinite(ys.at(2005))
@@ -119,6 +119,11 @@ def test_year_series_interpolation_and_no_extrapolation(base_params) -> None:
             ys.at(1979)
         with pytest.raises(MissingParameterError):
             ys.at(2006)
+
+    # Проверяем все 18 годовых узлов таблицы 4.2 Vogel (включая 2001-2002 гг. без провала интерполяции)
+    assert len(econ.pa_ratio.years) == 18
+    assert econ.pa_ratio.at(2001) == pytest.approx((27.3 + 3.7) / 47.7, abs=1e-4)
+    assert econ.pa_ratio.at(2002) == pytest.approx((27.1 + 3.3) / 47.8, abs=1e-4)
 
     assert math.isfinite(econ.rental_share.at(1980))
     assert math.isfinite(econ.rental_share.at(2008))
@@ -691,7 +696,7 @@ def test_ancillary_windows_delayed_payouts_and_theatrical_only_flag(
 
 
 def test_stats_primitives() -> None:
-    from media_abm.stats import gini, ols_fit, powerlaw_alpha, top_share, truncated_normal_mle
+    from media_abm.stats import gini, ols_fit, top_share, truncated_normal_mle
 
     # gini: одинаковые значения -> 0
     assert gini([10.0, 10.0, 10.0, 10.0]) == pytest.approx(0.0)
@@ -802,6 +807,19 @@ def test_project_tropes_and_crew_scale_coupled_without_rng_drift(
         t_act.extend(pool.sample_tropes(("Drama",), team_act, np.random.default_rng(2000 + idx)))
         t_com.extend(pool.sample_tropes(("Drama",), team_com, np.random.default_rng(2000 + idx)))
     assert set(t_act) != set(t_com)
+
+    # Сценаристы также влияют на условное распределение тропов команды
+    wri_mask = (template.role == ROLE_ORDER.index(Role.WRITER)) & (template.genre_films > 0)
+    act_wris = np.flatnonzero(wri_mask & (modal_idx == action_idx))
+    com_wris = np.flatnonzero(wri_mask & (modal_idx == comedy_idx))
+    assert len(act_wris) > 0 and len(com_wris) > 0
+    team_w_act = Team(director=[], writers=[int(act_wris[0])], cast=[])
+    team_w_com = Team(director=[], writers=[int(com_wris[0])], cast=[])
+    tw_act, tw_com = [], []
+    for idx in range(60):
+        tw_act.extend(pool.sample_tropes(("Drama",), team_w_act, np.random.default_rng(3000 + idx)))
+        tw_com.extend(pool.sample_tropes(("Drama",), team_w_com, np.random.default_rng(3000 + idx)))
+    assert set(tw_act) != set(tw_com)
 
 
 def test_genre_weight_source_imdb_population_shifts_genre_mix(

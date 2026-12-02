@@ -1,4 +1,4 @@
-"""Сущности модели киностудии: роли таланта, стадии конвейера, таланты и проекты."""
+"""Сущности модели агента "Производитель медиапродукта": роли таланта, стадии конвейера, таланты и проекты."""
 
 from __future__ import annotations
 
@@ -48,12 +48,6 @@ class Talent:
     reputation_index: float | None
     cash_index: float | None
     genre_affinity: dict[str, float]
-
-    @property
-    def modal_genre(self) -> str | None:
-        if not self.genre_affinity:
-            return None
-        return max(self.genre_affinity, key=self.genre_affinity.get)
 
 
 @dataclass

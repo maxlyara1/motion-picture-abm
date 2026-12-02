@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Запуск рабочего прототипа подсистемы агентной модели производителя медиапродукта v1 (MVP и рынок 7 мейджоров)."""
+"""Запуск рабочего прототипа подсистемы агентной модели производителя медиапродукта v1.1 (MVP и рынок 7 мейджоров)."""
 
 from __future__ import annotations
 
 import argparse
-import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -20,7 +19,6 @@ if str(SRC) not in sys.path:
 from media_abm.entities import Stage
 from media_abm.params import (
     ModelParams,
-    Sources,
     build_model_params,
     cached_sources,
 )
@@ -192,7 +190,7 @@ def main() -> None:
     src = cached_sources()
     default_base_seed = int(src.assume.value("run", "base_seed"))
 
-    parser = argparse.ArgumentParser(description="Запуск прототипа подсистемы агентной модели производителя медиапродукта v1")
+    parser = argparse.ArgumentParser(description="Запуск прототипа подсистемы агентной модели производителя медиапродукта v1.1")
     parser.add_argument("--mode", choices=["all", "mvp", "market"], default=None, help="Режим запуска")
     parser.add_argument("--epoch", default="1982-1989", help="Целевая эпоха моделирования")
     parser.add_argument("--studio", default="Warner", help="Студия-мейджор для режима MVP")

@@ -146,9 +146,6 @@ class Simulation:
     def woy(self, week: int) -> int:
         return week % self.W + 1
 
-    def year_frac(self, week: int) -> float:
-        return self.year(week) + (self.woy(week) - 1) / self.W
-
     def _burn_in_weeks(self, profiles) -> int:
         pr = self.p.production
         scale = self.p.sensitivity.stage_duration_scale
@@ -363,8 +360,8 @@ class Simulation:
                     self.pool.free(proj.team.all_entries(), week + 1)
 
     def _finalize_pending_payouts(self) -> None:
-        """Зачисляет контрактную дебиторскую задолженность вторичных окон от вышедших фильмов
-        действующим на конец горизонта студиям (FASB Statement No. 53)."""
+        """Зачисляет уже начисленные отложенные выплаты видео/ТВ по вышедшим фильмам
+        активным на конец эпохи студиям."""
         for payout_week in sorted(self.pending_payouts):
             for owner, amount in self.pending_payouts[payout_week]:
                 if not owner.bankrupt:

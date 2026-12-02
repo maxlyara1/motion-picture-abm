@@ -126,14 +126,14 @@ def _build_template_cached(start_year: int, end_year: int, top_n: int, min_votes
     for row in ep.itertuples(index=False):
         for nc in split_ids(row.director_nconsts):
             add(nc, Role.DIRECTOR)
-        ws = split_ids(row.writer_nconsts)[:top_n]
+        ws_all = split_ids(row.writer_nconsts)
         cs = split_ids(row.cast_nconsts)[:top_n]
-        for nc in ws:
+        for nc in ws_all:
             add(nc, Role.WRITER)
         for nc in cs:
             add(nc, Role.ACTOR)
-        if ws:
-            writers_counts.append(len(ws))
+        if ws_all:
+            writers_counts.append(min(len(ws_all), top_n))
         if cs:
             cast_counts.append(len(cs))
 
@@ -367,7 +367,7 @@ class TalentPool:
             gk = genre_key(g)
             genre_weights[gk] = genre_weights.get(gk, 0.0) + 1.0
         if team is not None:
-            for e in team.director + team.cast:
+            for e in team.all_entries():
                 if self.genre_films[e] > 0:
                     modal_g = self.t.genres[int(np.argmax(self.genre_w[e]))]
                     mgk = genre_key(modal_g)

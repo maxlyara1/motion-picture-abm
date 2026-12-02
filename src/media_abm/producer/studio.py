@@ -1,22 +1,23 @@
-"""Агент "Киностудия": поток сценариев, портфельный профиль, решение о запуске, капитал и банкротство.
+"""Агент "Производитель медиапродукта": поток заявок, портфельный профиль, решение о запуске, капитал и банкротство.
 
-- Поток сценариев - пуассоновский с интенсивностью ``calibrated.script_rate_per_week * studio.scale``
-  в неделю, где ``studio.scale = n_top100 / median(majors.n_top100)`` отражает масштаб слейта студии
-  в эпохе (Bertolotti и Roman 2022 задают поток проектов пуассоновским; базовая интенсивность калибруется).
-- Атрибуты сценария берутся из эмпирического профиля портфеля своей группы дистрибьюторов в эпохе
+- Поток заявок - случайный поток со средней частотой ``calibrated.script_rate_per_week * studio.scale``
+  в неделю, где ``studio.scale = n_top100 / median(majors.n_top100)`` отражает масштаб линейки студии
+  в эпохе (Bertolotti и Roman 2022, Intelligenza Artificiale, 16(1), 81-92, задают поток проектов
+  аналогично; базовая частота подбирается).
+- Атрибуты заявки берутся из эмпирического профиля портфеля своей группы дистрибьюторов в эпохе
   (``market_structure.portfolio_profiles_top100_by_period.<эпоха>.<группа>``): бюджет -
   лог-нормальный с ``budget_usd.ln_mean`` и ``budget_usd.ln_sd`` профиля, общий уровень года
-  привязан к средней negative cost члена MPAA (Vogel 2020, табл. 4.2, ``mpaa_average_cost_musd``);
+  привязан к средней производственной стоимости фильма члена MPAA (Vogel 2020, табл. 4.2, ``mpaa_average_cost_musd``);
   сочетание "жанры || рейтинг" - из ``film_attribute_counts`` режима до или после введения PG-13
   (по ожидаемой дате релиза). Отдельного выбора рейтинга нет: рейтинг - атрибут проекта.
 - Характеристики портфеля группы задаются численными показателями профиля:
   медианным бюджетом ``budget_median`` и жанровой концентрацией ``genre_hhi``.
 - Команда: 1 режиссер, число сценаристов и актеров - из эмпирического распределения команд
-  фильмов топ-100 эпохи (первые ``team_top_n``), найм - ``TalentPool.select``.
+  фильмов топ-100 эпохи (до ``team_top_n`` мест в команде), найм - ``TalentPool.select``.
 - Решение о запуске: отношение ожидаемой выручки студии к ожидаемым затратам на опорном
   отраслевом бюджете ``b_ref(year)`` не ниже порога ``calibrated.launch_threshold`` и капитал
-  покрывает фактические затраты проекта (бюджет + P&A). Бюджет списывается при запуске,
-  P&A - на неделе релиза.
+  покрывает фактические затраты проекта (бюджет + маркетинг и копии). Бюджет списывается при запуске,
+  маркетинг и копии - на неделе релиза.
 - Стартовый капитал - ``sensitivity.initial_capital_years`` лет затрат типичной широкой линейки студии
   (``economics.wide_releases_per_major * studio.scale * (E[B_i] / budget_ref) * total_cost_musd`` в год старта эпохи по Vogel 2020, табл. 4.2).
 - Банкротство: капитал < 0. Незавершенные проекты отменяются, таланты возвращаются в общий пул
@@ -30,7 +31,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ..entities import Project, Role, Stage, Team
-from ..params import RATING_BASE, GroupProfile, ModelParams, canonical_genre
+from ..params import GroupProfile, ModelParams, canonical_genre
 
 IPF_STEPS = 10
 
@@ -210,7 +211,8 @@ def stage_durations(
     rng: np.random.Generator,
     year: float | None = None,
 ) -> dict[Stage, int]:
-    """Длительности стадий в неделях по Vogel (2020, pp. 102, 179, 235) и Bertolotti & Roman (2022)."""
+    """Длительности стадий в неделях: съемки по Vogel (2020, pp. 179, 235) и коду Bertolotti и Roman (2022);
+    подготовка (8 нед.) и постпродакшн (18 нед.) - модельные допущения."""
     pr = params.production
     e = params.economics
     scale = params.sensitivity.stage_duration_scale
@@ -227,8 +229,8 @@ def stage_durations(
 
 
 def release_window_offsets(params: ModelParams) -> tuple[int, int]:
-    """Окно выбора даты премьеры от готовой мастер-копии (answer print): [window_min, window_max] недель
-    в пределах годового сезонного цикла (Bertolotti & Roman 2022)."""
+    """Окно выбора даты премьеры от готовой мастер-копии: [window_min, window_max] недель
+    (нижняя граница 12 нед. из кода Bertolotti и Roman 2022; верхняя граница 52 нед. - модельное допущение под годовой цикл)."""
     pr = params.production
     first = max(0, int(np.ceil(pr.window_min_weeks)))
     last = max(first, int(np.floor(pr.window_max_weeks)))
@@ -241,7 +243,6 @@ def rating_regime(params: ModelParams, year: int, woy: int) -> str:
 
 
 __all__ = [
-    "RATING_BASE",
     "ScriptSampler",
     "Studio",
     "profile_mean_budget",
