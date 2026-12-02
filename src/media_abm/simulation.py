@@ -22,11 +22,10 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from .box_office import BoxOffice
 from .entities import Project, Stage, next_stage
 from .params import ModelParams, build_model_params, cached_sources
-from .release import ReleaseCalendar, desired_ci
-from .studio import (
+from .producer.release import ReleaseCalendar, desired_ci
+from .producer.studio import (
     ScriptSampler,
     Studio,
     hire_team,
@@ -37,7 +36,8 @@ from .studio import (
     release_window_offsets,
     stage_durations,
 )
-from .talent_pool import PoolTemplate, TalentPool, build_template
+from .producer.talent_pool import PoolTemplate, TalentPool, build_template
+from .stubs.box_office import BoxOffice
 
 INDEPENDENT_GROUP = "non_majors"
 

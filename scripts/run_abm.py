@@ -31,7 +31,7 @@ from media_abm.schema import (
     render_producer_schema,
 )
 from media_abm.simulation import Simulation, SimulationConfig
-from media_abm.talent_pool import ROLE_ORDER, PoolTemplate, build_template, pool_coverage
+from media_abm.producer.talent_pool import ROLE_ORDER, PoolTemplate, build_template, pool_coverage
 
 
 def run_mvp(

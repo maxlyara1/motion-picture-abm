@@ -23,7 +23,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from .params import SeasonParams
+from ..params import SeasonParams
 
 
 def desired_ci(rs: float, quality_rel: float, budget_rel: float) -> float:

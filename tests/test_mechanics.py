@@ -20,8 +20,8 @@ from media_abm.params import (
     cached_sources,
 )
 from media_abm.simulation import Simulation, SimulationConfig, run_simulation
-from media_abm.studio import hire_team, stage_durations
-from media_abm.talent_pool import ROLE_ORDER, TalentPool, build_template
+from media_abm.producer.studio import hire_team, stage_durations
+from media_abm.producer.talent_pool import ROLE_ORDER, TalentPool, build_template
 
 
 @pytest.fixture(scope="module")
@@ -769,7 +769,7 @@ def test_project_tropes_and_crew_scale_coupled_without_rng_drift(
     proj = sim._new_project(studio, test_budget, 20, 20 + sum(durations.values()))
     ok, _ = sim._evaluate(studio, proj, durations, 20)
     assert ok
-    from media_abm.studio import release_window_offsets
+    from media_abm.producer.studio import release_window_offsets
     first, _ = release_window_offsets(base_params)
     y_rel = sim.year(min(max(sim.first_week, 20 + sum(durations.values()) + first), sim.last_week))
     expected_b_ref = sim._ref_budget_for_year(y_rel)

@@ -39,7 +39,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import optimize
 
-from .params import RATING_BASE, ModelParams, RegressionSpec, canonical_genre
+from ..params import RATING_BASE, ModelParams, RegressionSpec, canonical_genre
 
 UNESTIMATED_GENRES = frozenset({"Musical", "Western", "Film-Noir"})
 

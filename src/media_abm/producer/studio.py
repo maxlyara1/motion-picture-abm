@@ -29,8 +29,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .entities import Project, Role, Stage, Team
-from .params import RATING_BASE, GroupProfile, ModelParams, canonical_genre
+from ..entities import Project, Role, Stage, Team
+from ..params import RATING_BASE, GroupProfile, ModelParams, canonical_genre
 
 IPF_STEPS = 10
 

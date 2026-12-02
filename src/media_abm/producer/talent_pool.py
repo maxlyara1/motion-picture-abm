@@ -10,8 +10,8 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from .entities import Role, Talent, Team
-from .params import IMDB_MOVIES, IMDB_PRE, MOVIES_FILE, ModelParams
+from ..entities import Role, Talent, Team
+from ..params import IMDB_MOVIES, IMDB_PRE, MOVIES_FILE, ModelParams
 
 ROLE_ORDER = [Role.DIRECTOR, Role.WRITER, Role.ACTOR]
 TEAM_TROPE_WEIGHT = 0.5
