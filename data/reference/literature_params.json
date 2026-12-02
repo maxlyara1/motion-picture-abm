@@ -1,30 +1,28 @@
 {
-  "_about": "Параметры, которые не оцениваются по витринам data/processed и берутся из рецензируемой научной литературы и монографий. Каждое значение снабжено ссылкой; поле verified: page - проверено по тексту источника с указанием страницы, code - по опубликованному коду статьи, derived - расчетное отношение по таблице источника.",
+  "_about": "Параметры, которые не оцениваются по витринам data/processed и берутся или стилизуются на основе рецензируемой научной литературы и монографий. Каждое значение снабжено ссылкой; поле verified: page - проверено по странице PDF источника, code - проверено по опубликованному коду статьи, derived - расчетное отношение по таблице источника, stylized - модельная стилизация, согласованная с качественными рамками источника (допустимы сочетания page+code и code+stylized).",
   "sources": {
     "vogel2020": "Vogel, H. L. (2020). Entertainment Industry Economics: A Guide for Financial Analysis, 10th ed. Cambridge University Press. https://doi.org/10.1017/9781108675499",
     "dvw1996": "De Vany, A., & Walls, W. D. (1996). Bose-Einstein Dynamics and Adaptive Contracting in the Motion Picture Industry. The Economic Journal, 106(439), 1493-1514. https://doi.org/10.2307/2235197",
+    "dvw1999": "De Vany, A., & Walls, W. D. (1999). Uncertainty in the Movie Industry: Does Star Power Reduce the Terror of the Box Office? Journal of Cultural Economics, 23(4), 285-318. https://doi.org/10.1023/A:1007608125988",
     "eel2006": "Eliashberg, J., Elberse, A., & Leenders, M. A. A. M. (2006). The Motion Picture Industry: Critical Issues in Practice, Current Research, and New Research Directions. Marketing Science, 25(6), 638-661. https://doi.org/10.1287/mksc.1050.0177",
-    "einav2007": "Einav, L. (2007). Seasonality in the U.S. Motion Picture Industry. The RAND Journal of Economics, 38(1), 127-145. https://doi.org/10.1111/j.1756-2171.2007.tb00048.x",
-    "ww2010": "Waterman, D., & Weiss, A. A. (2010). Time Consistency and Seller Commitment in Intertemporal Movie Distribution: An Empirical Study of the Video Window. The Journal of Industrial Economics, 58(3), 717-746. https://doi.org/10.1111/j.1467-6451.2010.00441.x",
-    "lw2000": "Lehmann, D. R., & Weinberg, C. B. (2000). Sales Through Sequential Distribution Channels: An Application to Movies and Videos. Journal of Marketing, 64(3), 18-33. https://doi.org/10.1509/jmkg.64.3.18.18026",
     "br2022": "Bertolotti, F., & Roman, S. (2022). Risk Sensitive Scheduling Strategies of Production Studios on the US Movie Market: An Agent-based Simulation. Intelligenza Artificiale, 16(1), 81-92. https://doi.org/10.3233/IA-210123; код и данные: https://doi.org/10.5281/zenodo.6027233"
   },
   "production_timeline": {
     "pre_production_weeks": {
       "value": 8,
       "source": "vogel2020",
-      "pages": "102, 179",
+      "pages": "102",
       "corroborated_by": "eel2006",
-      "verified": "page",
-      "note": "активная фаза после гринлайта до готовой мастер-копии (answer print) занимает ~26-36 недель при полном цикле от замысла >= 18 месяцев, где свыше 1 года уходит на разработку и сборку пакета до старта производства (Vogel 2020, Ch. 3, Sec. 3.2, p. 102; ср. Eliashberg, Elberse & Leenders 2006, p. 641)"
+      "verified": "stylized",
+      "note": "Vogel (2020, Ch. 3, p. 102) указывает полный цикл от замысла до мастер-копии (answer print) не менее 18 месяцев (свыше года на разработку и сборку пакета), а Eliashberg, Elberse & Leenders (2006, p. 640) описывают три фазы производства качественно; разбиение активных несъемочных фаз на 8 недель препродакшна и 18 недель постпродакшна является модельной стилизацией"
     },
     "post_production_weeks": {
       "value": 18,
       "source": "vogel2020",
-      "pages": "102, 179",
+      "pages": "102",
       "corroborated_by": "eel2006",
-      "verified": "page",
-      "note": "аналоговый монтаж и озвучание до готовой мастер-копии (answer print)"
+      "verified": "stylized",
+      "note": "Vogel (2020, Ch. 3, p. 102) указывает полный цикл от замысла до мастер-копии (answer print) не менее 18 месяцев (свыше года на разработку и сборку пакета), а Eliashberg, Elberse & Leenders (2006, p. 640) описывают три фазы производства качественно; разбиение активных несъемочных фаз на 8 недель препродакшна и 18 недель постпродакшна (аналоговый монтаж и озвучание до answer print) является модельной стилизацией"
     },
     "shoot_weeks_rule": {
       "form": "shoot_weeks = (shoot_intercept_weeks + shoot_slope_per_ref_budget * (budget / b_ref(year))) * U(0.5, 1.5)",
@@ -34,32 +32,30 @@
       "source": "vogel2020",
       "pages": "179, 235",
       "corroborated_by": "br2022",
-      "verified": "page",
-      "note": "средние съемки фильма класса A в начале 1980-х составляли 40 съемочных дней = 8 недель (5-дневная неделя), расширившись к началу 1990-х до 60 дней = 12 недель (Vogel 2020, Ch. 4, Note 28, p. 179), типовая смета мейджора - 10 недель (Ch. 5, p. 235); нормировка на средний отраслевой бюджет года b_ref(year) дает 7 недель при 0.5*b_ref, 10 недель при b_ref и 13 недель при 1.5*b_ref; стохастический множитель U(0.5, 1.5) по Bertolotti & Roman (2022)"
+      "verified": "page+code",
+      "note": "40 -> 60 съемочных дней (8 -> 12 недель, Vogel 2020, Ch. 4, Note 28, p. 179) и 10 недель для типовой сметы мейджора (Ch. 5, p. 235) проверены по страницам книги; нормировка на средний отраслевой бюджет года b_ref(year) дает 7 недель при 0.5*b_ref, 10 недель при b_ref и 13 недель при 1.5*b_ref; форма линейного сдвига (4.0) и стохастический множитель U(0.5, 1.5) взяты из опубликованного кода Bertolotti & Roman (2022) на Zenodo (movie.py, parameters.py; в тексте статьи скорость съемок описана упрощенно как постоянная)"
     },
     "completion_to_release_window_weeks": {
       "value": [12, 52],
-      "source": "einav2007",
-      "corroborated_by": "br2022",
-      "verified": "page",
-      "note": "окно выбора даты премьеры от готовой мастер-копии (answer print) в пределах годового сезонного цикла (Einav 2007) с нижней границей предрелизной подготовки и печати копий 12 недель (Bertolotti & Roman 2022)"
+      "source": "br2022",
+      "verified": "code+stylized",
+      "note": "нижняя граница 12 недель взята из опубликованного кода Bertolotti & Roman (2022) на Zenodo (producer.py; в тексте статьи на p. 5 задан верхний горизонт планирования 2 года = 104 недели при практическом ориентире 3-6 месяцев), а ограничение сверху в 52 недели принято как модельное допущение под годовой сезонный цикл"
     }
   },
   "ancillary_windows": {
     "video_lag_weeks": {
       "value": 26,
-      "source": "ww2010",
-      "pages": "717-746",
-      "corroborated_by": ["vogel2020", "lw2000"],
+      "source": "vogel2020",
+      "pages": "182",
       "verified": "page",
-      "note": "среднее окно от кинопремьеры до выхода на VHS на выборке >1150 фильмов США 1988-1997 гг. (~180 дней = 26 недель по Waterman & Weiss 2010; подтверждается Vogel 2020, Ch. 4, Note 35, p. 182 - 5 мес. 22 дня и Lehmann & Weinberg 2000)"
+      "note": "окно от кинопремьеры до выхода на видео ~5 мес. 22 дня (~25-26 недель в 1997 г., Vogel 2020, Ch. 4, Note 35, p. 182)"
     },
     "pay_tv_lag_weeks": {
       "value": 52,
       "source": "vogel2020",
-      "pages": "182, 209",
+      "pages": "182",
       "verified": "page",
-      "note": "окно лицензирования на подписочное кабельное ТВ (HBO/Showtime) через 1 год после кинотеатрального релиза (Vogel 2020, pp. 182, 209)"
+      "note": "окно лицензирования на подписочное кабельное ТВ (HBO/Showtime/pay cable) через 1 год после кинотеатрального релиза (Vogel 2020, Ch. 4, Note 35, p. 182)"
     }
   },
   "rental_share_us_mpaa_pct": {
@@ -71,10 +67,11 @@
     },
     "definition": "арендная плата дистрибьюторов (film rentals) членов MPAA в процентах от кассовых сборов США",
     "source": "vogel2020",
+    "corroborated_by": "dvw1999",
     "table": "3.3",
     "pages": "106-107",
     "verified": "page",
-    "note": "MPAA rentals около 95% всех rentals США; процент занижен на 1-2 п.п. из-за налогов на билеты. De Vany и Walls (1999) используют 0.5 как грубое среднее."
+    "note": "MPAA rentals приняты около 95% всех rentals США, значение за 2008 г. является авторской оценкой (Vogel 2020, Table 3.3, note c, pp. 106-107); процент для США занижен на 1-2% (percentage points) из-за невычтенных налогов на билеты (note d). De Vany и Walls (1999) используют 0.5 как грубую оценку средней доли проката"
   },
   "studio_receipts_by_window_worldwide": {
     "definition": "мировые поступления студий по окнам: кинотеатры, видео/DVD, ТВ (pay и free), млрд долл. в ценах 2018 г.; theater_share_pct - доля кинотеатров",
@@ -92,13 +89,13 @@
     "table": "3.6",
     "page": 117,
     "verified": "page",
-    "note": "таблица 3.6 Vogel (2020, p. 117) по сводным данным MPAA; кинотеатры - мировые поступления (внутренние и зарубежные rentals); в печатной таблице источника для 1980 и 1990 сумма video + tv округлена с расхождением к колонке total (согласованной с theater_share_pct), поэтому при разложении внекинотеатрального мультипликатора (total - theater) / theater между video и tv берутся пропорции video / (video + tv) и tv / (video + tv)"
+    "note": "таблица 3.6 Vogel (2020, p. 117) по сводным данным Epstein (2005; 2010), Slate.com и MPAA; кинотеатры - мировые поступления (внутренние и зарубежные rentals); в печатной таблице источника для 1980 и 1990 сумма theater + video + tv расходится с колонкой total (4.9+2.2+4.1 = 11.2 против 9.2 и 6.8+6.5+10.1 = 23.4 против 22.4, при этом theater_share_pct соответствует total), поэтому при разложении внекинотеатрального мультипликатора (total - theater) / theater между video и tv берутся пропорции video / (video + tv) и tv / (video + tv)"
   },
   "exhibition_terms": {
     "split": "90/10 сверх house nut, минимальные полы rental 70/70/60/40% в недели 1-4 и около 40% далее; минимальный срок показа 4 недели (иногда 6-8) с оговоркой о продлении",
     "min_run_weeks": 4,
     "source": "dvw1996",
-    "page": 1502,
+    "page": 1496,
     "verified": "page"
   },
   "mpaa_average_cost_musd": {

@@ -228,7 +228,7 @@ def stage_durations(
 
 def release_window_offsets(params: ModelParams) -> tuple[int, int]:
     """Окно выбора даты премьеры от готовой мастер-копии (answer print): [window_min, window_max] недель
-    в пределах годового сезонного цикла (Einav 2007; Bertolotti & Roman 2022)."""
+    в пределах годового сезонного цикла (Bertolotti & Roman 2022)."""
     pr = params.production
     first = max(0, int(np.ceil(pr.window_min_weeks)))
     last = max(first, int(np.floor(pr.window_max_weeks)))

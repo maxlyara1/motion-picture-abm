@@ -28,7 +28,7 @@ b = 0, согласованное с ``implied_retention_from_legs``; длите
 
 Выручка студии по Vogel (2020, табл. 3.3 и 3.6) разделяется на кинотеатральную долю ``rental_share(y)``
 (поступает еженедельно в ходе проката) и отложенные транши вторичных окон: домашнее видео через
-``video_lag_weeks`` (Waterman & Weiss 2010) и подписочное ТВ через ``pay_tv_lag_weeks`` (Vogel 2020).
+``video_lag_weeks`` (Vogel 2020) и подписочное ТВ через ``pay_tv_lag_weeks`` (Vogel 2020).
 При ``include_ancillary_channels=False`` учитывается только кинотеатральная доля.
 """
 

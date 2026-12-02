@@ -72,7 +72,7 @@ def test_peer_reviewed_literature_and_continuous_portfolio_profiles() -> None:
         if isinstance(node, dict):
             if "source" in node:
                 assert node["source"] in sources, f"Неизвестный ключ источника {node['source']!r}"
-                assert node.get("verified") in {"page", "code", "derived"}
+                assert node.get("verified") in {"page", "code", "derived", "stylized", "page+code", "code+stylized"}
             if "corroborated_by" in node:
                 corr = node["corroborated_by"]
                 corr_list = [corr] if isinstance(corr, str) else list(corr)
