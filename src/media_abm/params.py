@@ -281,7 +281,6 @@ class StructuralParams:
     talent_returns_to_pool_on_bankruptcy: bool
     decay_gamma_min_year: int
     busy_through_stage: dict[str, str]
-    include_writers: bool
     genre_weight_source: str
 
 
@@ -469,7 +468,6 @@ def build_model_params(
     if sensitivity_override:
         sens_values.update(sensitivity_override)
 
-    include_writers = bool(a.value("structural", "include_writers"))
     genre_weight_source = str(a.value("structural", "genre_weight_source"))
     if genre_weight_source not in VALID_GENRE_WEIGHT_SOURCES:
         raise ValueError(
@@ -520,7 +518,6 @@ def build_model_params(
             talent_returns_to_pool_on_bankruptcy=bool(a.value("structural", "talent_returns_to_pool_on_bankruptcy")),
             decay_gamma_min_year=decay_gamma_min_year,
             busy_through_stage=dict(a.value("structural", "busy_through_stage")),
-            include_writers=include_writers,
             genre_weight_source=genre_weight_source,
         ),
         modal_genre_persistence={

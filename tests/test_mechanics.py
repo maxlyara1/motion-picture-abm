@@ -804,33 +804,6 @@ def test_project_tropes_and_crew_scale_coupled_without_rng_drift(
     assert set(t_act) != set(t_com)
 
 
-def test_include_writers_false_skips_writer_pool(
-    sources: Sources,
-    template,
-    calibrated: dict[str, float],
-) -> None:
-    assume_data = copy.deepcopy(sources.assume.data)
-    assume_data["structural"]["include_writers"]["value"] = False
-    mod_sources = Sources(sources.calib, sources.lit, Source(assume_data, sources.assume.name))
-    params = build_model_params("1982-1989", mod_sources, calibrated_override=calibrated)
-    assert params.structural.include_writers is False
-
-    cfg = SimulationConfig(epoch="1982-1989", studios=["Warner"], include_independents=False, seed=42, calibrated=calibrated)
-    sim = Simulation(cfg, params=params, template=template)
-    writer_persons = np.unique(template.person[template.role == ROLE_ORDER.index(Role.WRITER)])
-    other_persons = np.unique(template.person[template.role != ROLE_ORDER.index(Role.WRITER)])
-    writer_only_persons = np.setdiff1d(writer_persons, other_persons)
-    assert len(writer_only_persons) > 0
-
-    res = sim.run()
-    assert not res.films.empty
-    for studio in sim.studios:
-        for proj in studio.projects:
-            assert proj.team is None or proj.team.writers == []
-    # Ни один чистый сценарист из пула (не участвующий как актер/режиссер) ни разу не был занят
-    assert bool((sim.pool.busy_until[writer_only_persons] == sim.start_week - 1).all())
-
-
 def test_genre_weight_source_imdb_population_shifts_genre_mix(
     sources: Sources,
     calibrated: dict[str, float],

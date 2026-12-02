@@ -191,19 +191,14 @@ def hire_team(
     genres: tuple[str, ...],
     week: int,
     rng: np.random.Generator,
-    include_writers: bool = True,
 ) -> Team | None:
     """Найм команды под жанры проекта; без свободного режиссера проект не собирается."""
-    if include_writers:
-        n_w, n_c = team_sizes(pool.t.writers_count_p, pool.t.cast_count_p, rng)
-    else:
-        n_w = 0
-        n_c = int(rng.choice(len(pool.t.cast_count_p), p=pool.t.cast_count_p))
+    n_w, n_c = team_sizes(pool.t.writers_count_p, pool.t.cast_count_p, rng)
     director = pool.select(Role.DIRECTOR, 1, week, genres, rng)
     if not director:
         return None
     used = {int(pool.person[e]) for e in director}
-    writers = pool.select(Role.WRITER, n_w, week, genres, rng, used) if include_writers else []
+    writers = pool.select(Role.WRITER, n_w, week, genres, rng, used)
     used |= {int(pool.person[e]) for e in writers}
     cast = pool.select(Role.ACTOR, n_c, week, genres, rng, used)
     return Team(director=director, writers=writers, cast=cast)

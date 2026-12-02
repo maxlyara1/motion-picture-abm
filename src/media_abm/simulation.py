@@ -214,7 +214,6 @@ class Simulation:
             proj.genres,
             week,
             self.rng,
-            include_writers=self.p.structural.include_writers,
         )
         info = {"studio": owner.name, "week": week, "budget": proj.budget, "team": team is not None}
         if team is None:
