@@ -43,12 +43,12 @@
       <td rowspan="2"><strong>Капитал и бюджет</strong></td>
       <td>Собственный резерв компании</td>
       <td><strong>Расчет (нет колонки CSV)</strong></td>
-      <td><code>4</code> годовых объема релизов студии * средняя стоимость фильма года по Vogel 2020 (<code>movies_1982_2020.csv</code>: <code>distributor</code>, <code>production_budget_usd</code>; <code>bom_weekly_1981_2020.csv</code>: <code>theaters_count</code>, <code>distributor</code>; <code>literature_params.json</code>: <code>mpaa_average_cost_musd</code>; <code>model_assumptions.json</code>: <code>initial_capital_years = 4</code>)</td>
+      <td><code>4</code> годовых объема релизов студии * средняя стоимость фильма года по Vogel 2020 (<code>market_estimates.json</code>, <code>literature_params.json</code>: <code>mpaa_average_cost_musd</code>, <code>model_assumptions.json</code>: <code>initial_capital_years = 4</code>)</td>
     </tr>
     <tr>
       <td>Бюджет проекта и лимит затрат</td>
-      <td><code>The Numbers</code> + <code>Vogel 2020</code></td>
-      <td><code>movies_1982_2020.csv</code> (<code>production_budget_usd</code>, <code>distributor</code>) с привязкой к среднему бюджету года <code>mpaa_average_cost_musd.negative</code>; проект запускается только если капитал покрывает бюджет + маркетинг</td>
+      <td><code>market_estimates.json</code> + <code>literature_params.json</code></td>
+      <td>профили бюджетов студий (<code>portfolio_profiles_top100_by_period</code>) с привязкой к среднему бюджету года по Vogel 2020 (<code>mpaa_average_cost_musd.negative</code>); проект запускается, если капитал покрывает бюджет + маркетинг</td>
     </tr>
     <tr>
       <td rowspan="3"><strong>Пул талантов</strong></td>
@@ -58,57 +58,57 @@
     </tr>
     <tr>
       <td>Кассовый вес прошлых фильмов</td>
-      <td><code>The Numbers</code> (<code>movies_1982_2020.csv</code>)</td>
+      <td>Витрина (<code>movies_1982_2020.csv</code>)</td>
       <td><code>domestic_gross_usd</code>, <code>year</code> (с 1982 г.; до 1982 г. кассовой истории нет, накапливается в ходе проката)</td>
     </tr>
     <tr>
       <td>Неделимость человека</td>
-      <td>Настройки модели (<code>model_assumptions.json</code>)</td>
+      <td><code>model_assumptions.json</code></td>
       <td>привязка занятости к физическому ID (<code>nconst</code>) через <code>busy_through_stage</code></td>
     </tr>
     <tr>
       <td rowspan="2"><strong>Ресурс съемочной группы</strong></td>
-      <td>Фактическая численность (11 цехов, без массовки)</td>
-      <td><code>TMDB</code> (<code>tmdb_crew_1982_2020.csv</code> -&gt; <code>movies_1982_2020.csv</code>)</td>
-      <td><code>crew_unique</code>, <code>crew_total</code>, 11 колонок <code>dept_*</code> (собрано для <code>3 884 / 3 900</code> фильмов, в <code>v1</code> пока не подключено)</td>
+      <td>Фактическая численность</td>
+      <td>Витрина (<code>movies_1982_2020.csv</code>)</td>
+      <td><code>crew_unique</code> (собрано для <code>3 884 / 3 900</code> фильмов, в <code>v1</code> как справочный задел)</td>
     </tr>
     <tr>
-      <td>Масштаб съемок в прототипе <code>v1</code></td>
-      <td>Расчет</td>
-      <td><code>бюджет проекта / средний бюджет года (Vogel 2020)</code> - масштабирует длительность этапа съемок</td>
+      <td>Длительность съемок в <code>v1</code></td>
+      <td><code>literature_params.json</code> + <code>model_assumptions.json</code></td>
+      <td><code>shoot_weeks_rule</code> (зависимость от <code>бюджет / средний бюджет года</code> по Vogel 2020) + <code>stage_duration_scale</code></td>
     </tr>
     <tr>
       <td rowspan="3"><strong>Отбор проекта и вектор продукта</strong></td>
       <td>Жанры и рейтинг MPAA заявки</td>
-      <td><code>The Numbers</code> / <code>IMDb</code></td>
-      <td><code>movies_1982_2020.csv</code> (<code>genres</code>, <code>mpaa_rating</code>, <code>distributor</code>) или 5-летние веса <code>imdb_movies_1982_2020.csv.gz</code> (<code>genres</code>, <code>year</code>, <code>num_votes &gt;= 1 000</code>) через переключатель <code>genre_weight_source</code></td>
+      <td><code>market_estimates.json</code> + <code>model_assumptions.json</code></td>
+      <td>портфельные сочетания <code>film_attribute_counts</code> или 5-летние веса всех фильмов IMDb <code>genre_segmentation_5yr</code> (от <code>num_votes &gt;= 1 000</code>) через переключатель <code>genre_weight_source</code></td>
     </tr>
     <tr>
       <td>Сюжетные тропы</td>
-      <td><code>TMDB</code> (<code>tmdb_tropes_1982_2020.csv</code> -&gt; <code>movies_1982_2020.csv</code>)</td>
+      <td>Витрина (<code>movies_1982_2020.csv</code>)</td>
       <td><code>tropes_core</code> (подбираются по частотам для жанров фильма и профильных жанров команды; в <code>v1</code> задел под <code>v2</code>)</td>
     </tr>
     <tr>
-      <td>Поток заявок, фильтр окупаемости и случайность восприятия</td>
-      <td>Расчет + <code>model_assumptions.json</code> + витрина</td>
-      <td><code>model_assumptions.json</code> (<code>script_rate_per_week</code>, <code>launch_threshold</code>) + разброс сборов и оценок по <code>movies_1982_2020.csv</code> (<code>domestic_gross_usd</code>, <code>imdb_rating</code>, <code>legs</code>)</td>
+      <td>Поток заявок, фильтр окупаемости и разброс сборов</td>
+      <td><code>model_assumptions.json</code> + <code>market_estimates.json</code></td>
+      <td><code>script_rate_per_week</code>, <code>launch_threshold</code> + коэффициенты и разброс сборов и оценок (<code>gross_with_budget_season</code>, <code>imdb_rating_ols</code>, <code>legs_distribution</code>)</td>
     </tr>
     <tr>
       <td><strong>Стадии производства</strong></td>
       <td>Подготовка, съемки (со случайным разбросом), постпродакшн</td>
-      <td><strong>Литература + стилизация (нет колонки CSV)</strong></td>
-      <td><code>literature_params.json</code> (<code>production_timeline</code>: стилизация <code>8</code> нед. препродакшна и <code>18</code> нед. постпродакшна в рамках цикла Vogel 2020 и Eliashberg et al. 2006; съемки от масштаба по Vogel 2020 с линейным сдвигом и разбросом <code>0.5-1.5x</code> из кода Bertolotti &amp; Roman 2022)</td>
+      <td><code>literature_params.json</code> + <code>model_assumptions.json</code></td>
+      <td><code>production_timeline</code> (стилизация <code>8</code> нед. подготовки и <code>18</code> нед. постпродакшна в рамках цикла Vogel 2020 и Eliashberg et al. 2006; съемки по <code>shoot_weeks_rule</code> с разбросом <code>0.5-1.5x</code> из кода Bertolotti &amp; Roman 2022) + масштаб <code>stage_duration_scale</code></td>
     </tr>
     <tr>
       <td rowspan="2"><strong>Сетка релиза (52 недели)</strong></td>
       <td>Сезонность спроса</td>
-      <td><code>Box Office Mojo</code> (<code>bom_weekly_1981_2020.csv</code>)</td>
-      <td><code>week_id</code>, <code>weekly_gross_usd</code> (за <code>1982-2019</code> гг. без ковидного 2020 г.)</td>
+      <td><code>market_estimates.json</code></td>
+      <td><code>seasonality</code> (<code>market_size_index_by_week_of_year</code> за <code>1982-2019</code> гг. без ковидного 2020 г.)</td>
     </tr>
     <tr>
       <td>Учет конкуренции и окно выбора (12-52 нед.)</td>
-      <td><code>Box Office Mojo</code> + литература</td>
-      <td><code>bom_weekly_1981_2020.csv</code> (<code>week_in_release</code>, <code>weekly_gross_usd</code>) + правило Bertolotti &amp; Roman (2022) и <code>literature_params.json</code> (нижняя граница <code>12</code> нед. из кода Bertolotti &amp; Roman 2022, верхняя <code>52</code> нед. как модельное допущение под годовой цикл)</td>
+      <td><code>market_estimates.json</code> + <code>literature_params.json</code> + <code>model_assumptions.json</code></td>
+      <td>недельные веса проката <code>wide_cum_gross_share_by_week</code> + окно <code>completion_to_release_window_weeks</code> (<code>12-52</code> нед., нижняя граница из кода Bertolotti &amp; Roman 2022) + осторожность к конкурентам <code>rs_mean</code>, <code>rs_sd</code></td>
     </tr>
     <tr>
       <td rowspan="3"><strong>Выход продукта, касса и банкротство</strong></td>
@@ -118,22 +118,24 @@
     </tr>
     <tr>
       <td>Маркетинг, доля проката и окна видео/ТВ</td>
-      <td><strong>Литература (нет колонки CSV)</strong></td>
-      <td><code>literature_params.json</code> (<code>marketing</code>, <code>rental_share_us_mpaa_pct</code>, <code>ancillary_windows</code>: <code>+26</code> / <code>+52</code> нед., <code>studio_receipts_by_window_worldwide</code> - Vogel 2020)</td>
+      <td><code>literature_params.json</code> + <code>model_assumptions.json</code></td>
+      <td><code>literature_params.json</code> (<code>marketing</code>, <code>rental_share_us_mpaa_pct</code>, <code>ancillary_windows</code>: <code>+26</code> / <code>+52</code> нед., <code>studio_receipts_by_window_worldwide</code> - Vogel 2020; <code>min_run_weeks = 4</code> - De Vany &amp; Walls 1996) + <code>model_assumptions.json</code> (<code>delta_level</code>, <code>decay_gamma_min_year</code>)</td>
     </tr>
     <tr>
       <td>Обновление капитала и банкротство</td>
-      <td>Расчетное правило</td>
+      <td>Расчетное правило (<code>model_assumptions.json</code>)</td>
       <td>списание бюджета и маркетинга, приток выручки; при капитале <code>&lt; 0</code> отмена проектов и возврат людей в пул (<code>talent_returns_to_pool_on_bankruptcy</code>)</td>
     </tr>
     <tr>
       <td><strong>Обратная связь (<code>v2</code>) и задел ТВ/стриминги</strong></td>
       <td>Оценка зрителей и перенос форматов</td>
-      <td><code>IMDb</code> / <code>TMDB</code> + задел параметров</td>
-      <td>в <code>v1</code> история талантов обновляется симулированными оценками; микро-агенты зрителей (<code>v2</code>) будут опираться на <code>movies_1982_2020.csv</code> (<code>imdb_rating</code>, <code>num_votes</code>, <code>tropes_core</code>) и отзывы во 2 семестре; ТВ/стриминги - задел параметров</td>
+      <td>Витрина (<code>movies_1982_2020.csv</code>) + задел параметров</td>
+      <td>в <code>v1</code> история талантов обновляется симулированными оценками; зрительский контур <code>v2</code> опирается на <code>movies_1982_2020.csv</code> (<code>imdb_rating</code>, <code>num_votes</code>, <code>tropes_core</code>) и отзывы; ТВ/стриминги - перенастройка сроков и сетки релиза</td>
     </tr>
   </tbody>
 </table>
+
+Витрина `movies_1982_2020.csv` и сводка рыночных оценок `market_estimates.json` заранее собираются из 6 исходных таблиц `data/sources/` скриптами `build_dataset.py` и `estimate_market.py` (состав и проверка источников описаны в `data_and_market.md`).
 
 Примечание по именованию источников: в исторических таблицах США (`Box Office Mojo`, `The Numbers`) колонка `distributor` обозначает вертикально интегрированные крупные киностудии, выступающие производителями фильмов.
 
@@ -144,9 +146,16 @@
 Текущая версия `v1` фиксирует следующие границы и допущения:
 1. **Что реализовано в `v1`**: пошаговая симуляция одной компании или рынка из 7 крупных студий и независимых производителей, неделимый пул талантов с предысторией до 1982 года, производственные стадии, 52-недельная сетка премьер, отложенные окна видео/ТВ, банкротство с возвратом талантов и переключение жанровых весов.
 2. **Сюжетные тропы**: формируются как выходные атрибуты медиапродукта (обусловленные жанрами и командой) для стыковки со зрительским контуром `v2`; на кассовые сборы внутри `v1` не влияют.
-3. **Ресурс съемочной группы**: реальный состав участников в титрах по `11` цехам собран в `tmdb_crew_1982_2020.csv` (`3 884` из `3 900` фильмов, без неуказанной в титрах массовки), однако в `v1` длительность съемок масштабируется от относительного бюджета из-за неполноты титров TMDB в 1980-х годах.
+3. **Ресурс съемочной группы**: реальный состав участников в титрах по `11` цехам собран по данным TMDB (`crew_unique` в `movies_1982_2020.csv` для `3 884` из `3 900` фильмов, без неуказанной в титрах массовки), однако в `v1` длительность съемок масштабируется от относительного бюджета из-за неполноты титров TMDB в 1980-х годах.
 4. **Кассовые сборы**: до стыковки с модулем дистрибуции и зрительской сетью выручка оценивается простой стохастической заглушкой по историческим данным проката США.
 5. **ТВ и стриминги**: вынесены за рамки кинорыночного `v1` и заложены только на уровне архитектуры параметров.
+
+### Рабочие параметры прототипа (`model_assumptions.json`)
+- `1.14` - порог запуска проекта (ожидаемая выручка хотя бы на `14%` выше полных затрат на производство и маркетинг)
+- `0.30` - поток заявок на базовую студию в неделю (около `15` сценариев в год под наблюдаемые ~`10` широких релизов)
+- `0.20` и разброс `0.15` - осторожность студий к конкурентам при выборе недели премьеры
+- `-0.66` - поправка раннего уровня сборов заглушки в `1982-1991` гг. на неполное покрытие бюджетов в базе (медиана кассы с бюджетом `$34.7 млн` против `$17.6 млн` по всему топ-100)
+- `4` недели минимального проката (`De Vany & Walls 1996, p. 1496`) и переход с `2002` г. к уточненной кривой спада сборов по полным чартам в заглушке проката
 
 ---
 
