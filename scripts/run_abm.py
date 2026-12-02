@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Запуск рабочего прототипа агентной модели кинорынка v1 (MVP и рынок 7 мейджоров)."""
+"""Запуск рабочего прототипа подсистемы агентной модели производителя медиапродукта v1 (MVP и рынок 7 мейджоров)."""
 
 from __future__ import annotations
 
@@ -24,7 +24,12 @@ from media_abm.params import (
     build_model_params,
     cached_sources,
 )
-from media_abm.schema import render_producer_schema
+from media_abm.schema import (
+    DEFAULT_THEME,
+    THEMES,
+    render_methodology_schemes,
+    render_producer_schema,
+)
 from media_abm.simulation import Simulation, SimulationConfig
 from media_abm.talent_pool import ROLE_ORDER, PoolTemplate, build_template, pool_coverage
 
@@ -187,17 +192,29 @@ def main() -> None:
     src = cached_sources()
     default_base_seed = int(src.assume.value("run", "base_seed"))
 
-    parser = argparse.ArgumentParser(description="Запуск прототипа агентной модели кинорынка v1")
+    parser = argparse.ArgumentParser(description="Запуск прототипа подсистемы агентной модели производителя медиапродукта v1")
     parser.add_argument("--mode", choices=["all", "mvp", "market"], default=None, help="Режим запуска")
     parser.add_argument("--epoch", default="1982-1989", help="Целевая эпоха моделирования")
     parser.add_argument("--studio", default="Warner", help="Студия-мейджор для режима MVP")
     parser.add_argument("--seed", type=int, default=default_base_seed, help="Базовый seed симуляции")
-    parser.add_argument("--render-schema", action="store_true", help="Сгенерировать схему агента docs/figures/producer_agent_schema.png")
+    parser.add_argument(
+        "--render-schema",
+        action="store_true",
+        help="Сгенерировать схему агента и схемы методологии V.1-V.3",
+    )
+    parser.add_argument(
+        "--theme",
+        choices=sorted(THEMES),
+        default=DEFAULT_THEME,
+        help="Цветовая тема диаграмм: light (по умолчанию) или dark",
+    )
     args = parser.parse_args()
 
     if args.render_schema:
-        out_path = render_producer_schema()
+        out_path = render_producer_schema(theme=args.theme)
         print(f"Схема агента сохранена: {out_path}")
+        for scheme_path in render_methodology_schemes(theme=args.theme):
+            print(f"Схема методологии сохранена: {scheme_path}")
         if args.mode is None:
             return
 

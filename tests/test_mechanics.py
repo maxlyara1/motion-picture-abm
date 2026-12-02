@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -855,3 +856,25 @@ def test_genre_weight_source_imdb_population_shifts_genre_mix(
     drama_studio = float(res_studio.films["genres"].str.contains("Drama").mean())
     drama_pop = float(res_pop.films["genres"].str.contains("Drama").mean())
     assert drama_pop > drama_studio
+
+
+def test_schema_themes_default_light_and_render_cleanly(tmp_path: Path) -> None:
+    from media_abm.schema import (
+        DEFAULT_THEME,
+        THEMES,
+        render_methodology_schemes,
+        render_producer_schema,
+    )
+
+    assert DEFAULT_THEME == "light"
+    assert {"light", "dark"} <= set(THEMES)
+
+    for theme in ("light", "dark"):
+        theme_dir = tmp_path / theme
+        schema_path = render_producer_schema(out_path=theme_dir / "producer_agent_schema.png", theme=theme)
+        assert schema_path.is_file() and schema_path.stat().st_size > 0
+
+        scheme_paths = render_methodology_schemes(out_dir=theme_dir / "schemes", theme=theme)
+        assert len(scheme_paths) == 3
+        for sp in scheme_paths:
+            assert sp.is_file() and sp.stat().st_size > 0

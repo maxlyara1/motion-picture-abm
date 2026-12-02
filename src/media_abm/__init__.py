@@ -1,4 +1,4 @@
-"""Интерпретируемая агентная модель кинорынка (ABM).
+"""Интерпретируемая подсистема агентной модели производителя медиапродукта (ABM).
 
 Параметры модели загружаются из ``data/processed/market_estimates.json``,
 ``data/reference/literature_params.json`` и ``data/reference/model_assumptions.json``.
