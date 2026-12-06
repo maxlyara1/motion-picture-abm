@@ -28,7 +28,7 @@
     })();
   </script>
   <title>Агентная модель медиарынка | ИТМО</title>
-  <link rel="stylesheet" href="./styles.css?v=bea01132">
+  <link rel="stylesheet" href="./styles.css?v=77deb57d">
 </head>
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Перейти к основному содержимому</a>
@@ -357,7 +357,45 @@
     </div>
   </dialog>
 
-  <script src="./data.js?v=f95f1c85"></script>
-  <script src="./app.js?v=5f444af0" defer></script>
+  <!-- МОДАЛЬНОЕ ОКНО: ТОЧНАЯ ЦИТАТА И ПЕРВОИСТОЧНИК (нативный top-layer <dialog>) -->
+  <dialog id="pdf-citation-dialog" class="citation-dialog" closedby="any" aria-labelledby="citation-dialog-title">
+    <div class="citation-dialog-shell">
+      <div class="citation-dialog-header">
+        <div class="citation-dialog-head-text">
+          <div class="citation-dialog-meta-row">
+            <span id="citation-dialog-source-pill" class="vbadge vbadge-pdf"></span>
+            <span id="citation-dialog-location" class="citation-dialog-location"></span>
+          </div>
+          <h1 id="citation-dialog-title" class="citation-dialog-title"></h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="citation-close-btn" autofocus aria-label="Закрыть окно цитаты">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="citation-dialog-body" class="citation-dialog-body"></div>
+
+      <div class="citation-dialog-footer">
+        <a
+          id="citation-dialog-doi"
+          class="btn btn-primary btn-compact citation-doi-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Открыть источник (DOI)</span>
+          <span aria-hidden="true">-&gt;</span>
+        </a>
+        <form method="dialog">
+          <button type="submit" class="btn btn-ghost btn-compact">Закрыть</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./data.js?v=6298d233"></script>
+  <script src="./app.js?v=e0a3b37a" defer></script>
 </body>
 </html>

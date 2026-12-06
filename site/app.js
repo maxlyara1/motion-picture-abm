@@ -588,17 +588,217 @@
   }
 
   function badgeClass(label) {
-    if (label === "PDF") return "vbadge vbadge-pdf";
+    if (label === "Литература") return "vbadge vbadge-pdf";
     if (label === "Код") return "vbadge vbadge-code";
     if (label === "Допущение") return "vbadge vbadge-stylized";
     if (label === "Подбор по данным") return "vbadge vbadge-calib";
     throw new Error("Неизвестный бейдж верификации: " + label);
   }
 
-  function renderBadgesHtml(badges) {
+  function getPdfCitation(citationId) {
+    if (!citationId || !DATA.reference_params || !DATA.reference_params.pdf_citations) {
+      return null;
+    }
+    return DATA.reference_params.pdf_citations[citationId] || null;
+  }
+
+  function renderBadgesHtml(badges, citationId, contextTitle) {
+    const citation = getPdfCitation(citationId);
+    const safeTitle = String(contextTitle || "").trim();
     return (badges || [])
-      .map((b) => '<span class="' + badgeClass(b) + '">' + escapeHtml(b) + "</span>")
+      .map((b) => {
+        if (b === "Литература" && citation) {
+          const ariaLabel = safeTitle
+            ? "Открыть цитату из источника и DOI: " + safeTitle
+            : "Открыть цитату из источника и DOI";
+          return (
+            '<button type="button" class="vbadge vbadge-pdf vbadge-pdf-btn"' +
+            ' data-pdf-citation="' + escapeHtml(citation.id) + '"' +
+            ' data-pdf-title="' + escapeHtml(safeTitle) + '"' +
+            ' title="Открыть цитату из источника и DOI"' +
+            ' aria-label="' + escapeHtml(ariaLabel) + '">' +
+            "<span>Литература</span>" +
+            '<svg class="vbadge-pdf-ico" viewBox="0 0 12 12" aria-hidden="true">' +
+            '<path d="M4.5 2.5H9.5V7.5M9.2 2.8L3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />' +
+            "</svg>" +
+            "</button>"
+          );
+        }
+        return '<span class="' + badgeClass(b) + '">' + escapeHtml(b) + "</span>";
+      })
       .join("");
+  }
+
+  let lastCitationTrigger = null;
+
+  function wirePdfCitationButtons(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll("[data-pdf-citation]").forEach((btn) => {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openPdfCitationDialog(btn.dataset.pdfCitation, btn.dataset.pdfTitle || "", btn);
+      });
+    });
+  }
+
+  function isNumericTableCell(text) {
+    return /^[-+]?\$?\d[\d,.]*(?:%)?$/.test(String(text || "").trim());
+  }
+
+  function isEnglishText(text) {
+    const s = String(text || "");
+    return /[A-Za-z]/.test(s) && !/[А-Яа-яЁё]/.test(s);
+  }
+
+  function openPdfCitationDialog(citationId, contextTitle, triggerEl) {
+    const citation = getPdfCitation(citationId);
+    const dialog = document.getElementById("pdf-citation-dialog");
+    if (!citation || !dialog) return;
+
+    lastCitationTrigger = triggerEl || document.activeElement || null;
+
+    const pillEl = document.getElementById("citation-dialog-source-pill");
+    const locEl = document.getElementById("citation-dialog-location");
+    const titleEl = document.getElementById("citation-dialog-title");
+    const bodyEl = document.getElementById("citation-dialog-body");
+    const doiEl = document.getElementById("citation-dialog-doi");
+
+    if (pillEl) pillEl.textContent = citation.short_source;
+    if (locEl) {
+      locEl.textContent = citation.source_type
+        ? citation.source_type + " · " + citation.location
+        : citation.location;
+    }
+    if (titleEl) titleEl.textContent = String(contextTitle || "").trim() || citation.short_source;
+    if (doiEl) {
+      const safeUrl = String(citation.url || "").trim();
+      if (/^https:\/\/doi\.org\//i.test(safeUrl)) {
+        doiEl.href = safeUrl;
+        doiEl.title = safeUrl;
+        doiEl.hidden = false;
+      } else {
+        doiEl.removeAttribute("href");
+        doiEl.removeAttribute("title");
+        doiEl.hidden = true;
+      }
+    }
+
+    const parts = [];
+    parts.push('<p class="citation-bib">' + escapeHtml(citation.bibliographic) + "</p>");
+
+    if (Array.isArray(citation.quotes) && citation.quotes.length > 0) {
+      const quotesHtml = citation.quotes
+        .map((q) => {
+          const locHtml = q.location
+            ? '<span class="citation-quote-loc">' + escapeHtml(q.location) + "</span>"
+            : "";
+          const qLang = isEnglishText(q.text) ? ' lang="en"' : "";
+          return (
+            '<blockquote class="citation-quote-card">' +
+            locHtml +
+            '<p class="citation-quote-text"' + qLang + '>&quot;' + escapeHtml(q.text) + "&quot;</p>" +
+            "</blockquote>"
+          );
+        })
+        .join("");
+      parts.push('<div class="citation-quotes-list">' + quotesHtml + "</div>");
+    }
+
+    if (citation.table_excerpt) {
+      const tbl = citation.table_excerpt;
+      const colIsNum = tbl.columns.map((_, idx) => {
+        if (idx === 0) return false;
+        return tbl.rows.every((r) => isNumericTableCell(r[idx]));
+      });
+      const captionLang = isEnglishText(tbl.title) ? ' lang="en"' : "";
+      const headHtml = tbl.columns
+        .map((col, idx) => {
+          const cls = colIsNum[idx] ? ' class="num"' : "";
+          const langAttr = isEnglishText(col) ? ' lang="en"' : "";
+          return '<th scope="col"' + cls + langAttr + ">" + escapeHtml(col) + "</th>";
+        })
+        .join("");
+      const rowsHtml = tbl.rows
+        .map((r) => {
+          const cells = r
+            .map((cell, idx) => {
+              let cls = "";
+              if (idx === 0 && /^\d{4}$/.test(cell)) cls = ' class="year-col"';
+              else if (colIsNum[idx]) cls = ' class="num"';
+              const langAttr = isEnglishText(cell) ? ' lang="en"' : "";
+              return "<td" + cls + langAttr + ">" + escapeHtml(cell) + "</td>";
+            })
+            .join("");
+          return "<tr>" + cells + "</tr>";
+        })
+        .join("");
+      const footLang = isEnglishText(tbl.footnote) ? ' lang="en"' : "";
+      const footHtml = tbl.footnote
+        ? '<p class="citation-table-footnote"' + footLang + ">" + escapeHtml(tbl.footnote) + "</p>"
+        : "";
+      parts.push(
+        '<div class="citation-table-box">' +
+        '  <div class="citation-table-caption"' + captionLang + ">" + escapeHtml(tbl.title) + "</div>" +
+        '  <div class="citation-table-scroll">' +
+        '    <table class="citation-table">' +
+        "      <thead><tr>" + headHtml + "</tr></thead>" +
+        "      <tbody>" + rowsHtml + "</tbody>" +
+        "    </table>" +
+        "  </div>" +
+        footHtml +
+        "</div>"
+      );
+    }
+
+    if (citation.model_note) {
+      parts.push(
+        '<p class="citation-model-note">' +
+        '<span class="citation-model-note-label">Применение в модели: </span>' +
+        escapeHtml(citation.model_note) +
+        "</p>"
+      );
+    }
+
+    if (bodyEl) {
+      bodyEl.innerHTML = parts.join("");
+      bodyEl.scrollTop = 0;
+    }
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    announce("Открыта цитата из источника: " + citation.short_source + ", " + citation.location);
+  }
+
+  function initPdfCitationDialog() {
+    const dialog = document.getElementById("pdf-citation-dialog");
+    if (!dialog) return;
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener("pointerdown", (e) => {
+        pressedOutside = dialog.open && outside(e);
+      });
+      dialog.addEventListener("pointerup", (e) => {
+        if (dialog.open && pressedOutside && outside(e)) {
+          dialog.close();
+        }
+        pressedOutside = false;
+      });
+    }
+
+    dialog.addEventListener("close", function () {
+      dialog.returnValue = "";
+      const trigger = lastCitationTrigger;
+      lastCitationTrigger = null;
+      if (trigger && trigger.isConnected && typeof trigger.focus === "function") {
+        trigger.focus({ preventScroll: true });
+      }
+    });
   }
 
   function insertCodeWbr(escaped) {
@@ -647,7 +847,8 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function attachSvgButtonActivation(groupEl, handler) {
@@ -2110,7 +2311,7 @@
           const valHtml = formatParamValueHtml(p.value);
           const whereHtml = renderParamWhereHtml(p.where_file, p.where_key);
           const badgesHtml = Array.isArray(p.badges) && p.badges.length > 0
-            ? ' <span class="param-spec-badges">' + renderBadgesHtml(p.badges) + "</span>"
+            ? ' <span class="param-spec-badges">' + renderBadgesHtml(p.badges, p.citation_id, p.label) + "</span>"
             : "";
 
           let detailRowsHtml = "";
@@ -2282,6 +2483,8 @@
         }
       });
     }
+
+    wirePdfCitationButtons(el);
   }
 
   // --- Живой прогон (1982-1989) ---
@@ -3200,7 +3403,7 @@
           escapeHtml(row.value).replace(/ -&gt; /g, ' <span class="nowrap-tok">-&gt;</span> ') +
           "</td>" +
           "<td>" + escapeHtml(row.source) + "</td>" +
-          "<td>" + renderBadgesHtml(row.badges) + "</td>" +
+          "<td>" + renderBadgesHtml(row.badges, row.citation_id, row.param) + "</td>" +
           "</tr>"
       )
       .join("");
@@ -3224,7 +3427,7 @@
         (row) =>
           "<tr>" +
           "<td><strong>" + escapeHtml(row.param) + "</strong></td>" +
-          '<td class="tabular-nums"><div class="stub-val-cell"><strong>' + escapeHtml(row.value) + "</strong>" + renderBadgesHtml(row.badges) + "</div></td>" +
+          '<td class="tabular-nums"><div class="stub-val-cell"><strong>' + escapeHtml(row.value) + "</strong>" + renderBadgesHtml(row.badges, row.citation_id, row.param) + "</div></td>" +
           "<td>" + escapeHtml(row.role) + "</td>" +
           "</tr>"
       )
@@ -3267,7 +3470,7 @@
       '    <div class="params-section">' +
       '      <div class="params-section-head">' +
       '        <h2 class="params-section-title">' + escapeHtml(rp.meta.vogel_tables_label) + "</h2>" +
-      '        <span class="vbadge vbadge-pdf">PDF</span>' +
+      "        " + renderBadgesHtml(["Литература"], rp.meta.vogel_milestones_citation_id, rp.meta.vogel_tables_label) +
       "      </div>" +
       '      <div class="table-scroll">' +
       '        <table class="data-table">' +
@@ -3312,6 +3515,8 @@
       "    </div>" +
       "  </div>" +
       "</div>";
+
+    wirePdfCitationButtons(container);
   }
 
   // --- Инициализация диалога ---
@@ -3347,9 +3552,16 @@
       };
       let pressedOutside = false;
       dialog.addEventListener("pointerdown", (e) => {
+        const citeDialog = document.getElementById("pdf-citation-dialog");
+        if (citeDialog && citeDialog.open) {
+          pressedOutside = false;
+          return;
+        }
         pressedOutside = outside(e);
       });
       dialog.addEventListener("pointerup", (e) => {
+        const citeDialog = document.getElementById("pdf-citation-dialog");
+        if (citeDialog && citeDialog.open) return;
         if (pressedOutside && outside(e)) dialog.close();
       });
     }
@@ -3438,6 +3650,10 @@
       }
 
       // Состояние модального окна
+      const citeDialog = document.getElementById("pdf-citation-dialog");
+      if (citeDialog && citeDialog.open) {
+        citeDialog.close();
+      }
       const dialog = document.getElementById("data-dialog");
       if (dialog) {
         if (state.dialogOpen && !dialog.open) {
@@ -3498,6 +3714,7 @@
     hydrateStaticDocs();
     initTheme();
     initDataDialog();
+    initPdfCitationDialog();
 
     // Вкладки макроуровня V.1 / V.2 / V.3
     wireTablist("macro-tablist", function (tab) {

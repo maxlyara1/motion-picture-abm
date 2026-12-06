@@ -554,7 +554,7 @@ body {
   background: var(--accent-emerald);
 }
 
-/* Бейджи верификации параметров (PDF, Код, Подбор по данным, Допущение) */
+/* Бейджи верификации параметров (Литература, Код, Подбор по данным, Допущение) */
 .vbadge {
   display: inline-flex;
   align-items: center;
@@ -571,6 +571,41 @@ body {
   background: var(--tint-emerald);
   color: var(--accent-emerald);
   border: 1px solid color-mix(in srgb, var(--accent-emerald) 32%, transparent);
+}
+
+.vbadge-pdf-btn {
+  appearance: none;
+  font-family: inherit;
+  cursor: pointer;
+  gap: 3px;
+  vertical-align: middle;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+}
+
+.vbadge-pdf-btn:hover {
+  background: color-mix(in srgb, var(--accent-emerald) 16%, var(--bg-card));
+  border-color: color-mix(in srgb, var(--accent-emerald) 64%, transparent);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--accent-emerald) 22%, transparent);
+}
+
+.vbadge-pdf-btn:active {
+  transform: translateY(0.5px);
+}
+
+.vbadge-pdf-btn:focus-visible {
+  outline: 2px solid var(--accent-emerald);
+  outline-offset: 2px;
+}
+
+.vbadge-pdf-ico {
+  width: 8.5px;
+  height: 8.5px;
+  flex: none;
+  opacity: 0.84;
+}
+
+.vbadge-pdf-btn:hover .vbadge-pdf-ico {
+  opacity: 1;
 }
 
 .vbadge-code {
@@ -2024,6 +2059,282 @@ dialog::backdrop {
   min-height: 0;
 }
 
+/* --- Модальное окно цитаты источника (верхний слой поверх страницы и #data-dialog) --- */
+.citation-dialog {
+  width: min(680px, calc(100vw - 28px));
+  max-height: 84dvh;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.16s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .citation-dialog {
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+.citation-dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .citation-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .citation-dialog[open] {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .citation-dialog[open] {
+      transform: translateY(6px) scale(0.985);
+    }
+  }
+}
+
+.citation-dialog::backdrop {
+  background: rgb(10 16 31 / 0.58);
+  backdrop-filter: blur(2.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .citation-dialog {
+    transition-duration: 0.06s;
+  }
+}
+
+.citation-dialog-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: 84dvh;
+  overflow: hidden;
+}
+
+.citation-dialog-header {
+  flex: none;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.citation-dialog-head-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.citation-dialog-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.citation-dialog-location {
+  font-size: 11.4px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.citation-dialog-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink-title);
+  line-height: 1.26;
+}
+
+.citation-close-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink-body);
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.citation-close-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+  color: var(--ink-title);
+}
+
+.citation-dialog-body {
+  padding: 13px 16px 14px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.citation-bib {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 11.8px;
+  line-height: 1.44;
+  color: var(--ink-muted);
+}
+
+.citation-quotes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.citation-quote-card {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-emerald);
+  background: color-mix(in srgb, var(--tint-emerald) 42%, var(--bg-card));
+}
+
+.citation-quote-loc {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 10.6px;
+  font-weight: 700;
+  color: var(--accent-emerald);
+  letter-spacing: 0.01em;
+}
+
+.citation-quote-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-title);
+}
+
+.citation-table-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.citation-table-caption {
+  padding: 8px 11px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 11.8px;
+  font-weight: 700;
+  color: var(--ink-title);
+  line-height: 1.35;
+}
+
+.citation-table-scroll {
+  overflow-x: auto;
+}
+
+.citation-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.8px;
+}
+
+.citation-table th,
+.citation-table td {
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.citation-table th {
+  font-size: 10.8px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: color-mix(in srgb, var(--bg-subtle) 65%, var(--bg-card));
+  white-space: nowrap;
+}
+
+.citation-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.citation-table td.num,
+.citation-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.citation-table td.year-col {
+  font-weight: 700;
+  color: var(--ink-title);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.citation-table-footnote {
+  margin: 0;
+  padding: 7px 11px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 11px;
+  line-height: 1.42;
+  color: var(--ink-muted);
+}
+
+.citation-model-note {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--accent-cobalt) 26%, var(--border));
+  background: color-mix(in srgb, var(--tint-blue) 48%, var(--bg-card));
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-body);
+}
+
+.citation-model-note-label {
+  font-weight: 700;
+  color: var(--ink-title);
+}
+
+.citation-dialog-footer {
+  flex: none;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-card);
+}
+
+.citation-doi-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* Лента чистоты витрины в диалоге */
 .cleanliness-ribbon {
   display: grid;
@@ -2676,6 +2987,28 @@ dialog::backdrop {
   }
 }
 
+@media (max-width: 640px) {
+  .citation-dialog {
+    width: calc(100vw - 20px);
+  }
+  .citation-table th {
+    white-space: normal;
+    line-height: 1.24;
+  }
+  .citation-table th,
+  .citation-table td {
+    padding: 5px 5.5px;
+    font-size: 10.6px;
+  }
+  .citation-table td.num,
+  .citation-table th.num {
+    white-space: nowrap;
+  }
+  .citation-table th.num {
+    white-space: normal;
+  }
+}
+
 @media (max-width: 600px) {
   .app-main {
     padding: 8px 10px 12px;
@@ -2727,5 +3060,14 @@ dialog::backdrop {
   .inner-tabs {
     max-width: 100%;
     overflow-x: auto;
+  }
+  .citation-dialog-header,
+  .citation-dialog-body,
+  .citation-dialog-footer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .citation-dialog-footer {
+    flex-wrap: wrap;
   }
 }

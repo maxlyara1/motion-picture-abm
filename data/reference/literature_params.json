@@ -1,5 +1,5 @@
 {
-  "_about": "Параметры, которые не оцениваются по витринам data/processed и берутся или принимаются как модельные допущения на основе рецензируемой научной литературы и монографий. Каждое значение снабжено ссылкой; поле verified: page - проверено по странице PDF источника, code - проверено по опубликованному коду статьи, derived - расчетное отношение по таблице источника, stylized - модельное допущение, согласованное с качественными рамками источника (допустимы сочетания page+code и code+stylized).",
+  "_about": "Параметры, которые не оцениваются по витринам data/processed и берутся или принимаются как модельные допущения на основе рецензируемой научной литературы и монографий. Каждое значение снабжено ссылкой; поле verified: page - проверено по странице первоисточника, code - проверено по опубликованному коду статьи, derived - расчетное отношение по таблице источника, stylized - модельное допущение, согласованное с качественными рамками источника (допустимы сочетания page+code и code+stylized).",
   "sources": {
     "vogel2020": "Vogel, H. L. (2020). Entertainment Industry Economics: A Guide for Financial Analysis, 10th ed. Cambridge University Press. https://doi.org/10.1017/9781108675499",
     "dvw1996": "De Vany, A., & Walls, W. D. (1996). Bose-Einstein Dynamics and Adaptive Contracting in the Motion Picture Industry. The Economic Journal, 106(439), 1493-1514. https://doi.org/10.2307/2235197",
@@ -42,6 +42,7 @@
       "pages": "179, 235",
       "corroborated_by": "br2022",
       "verified": "page+code",
+      "citation_id": "vogel2020_p179_p235_shoot",
       "note": "40-60 съемочных дней (8-12 недель, Vogel 2020, гл. 4, примеч. 28, стр. 179) и 10 недель для типовой сметы крупной студии (гл. 5, стр. 235) проверены по страницам книги; при нормировке на средний отраслевой бюджет года это дает 7 недель при половине среднего бюджета, 10 недель при среднем бюджете и 13 недель при полуторном бюджете; базовая линейная форма со сдвигом 4 недели и равномерный случайный множитель от 0.5 до 1.5 взяты из опубликованного кода Bertolotti и Roman (2022) на Zenodo"
     },
     "completion_to_release_window_weeks": {
@@ -59,6 +60,7 @@
     "block": "release",
     "detail_label": "Формула",
     "global_table": true,
+    "citation_id": "vogel2020_p182_note35",
     "formula": "Вторичная выручка = доля проката * (доля видео или ТВ / доля кинотеатров в мировых окнах Vogel), выплата через +26 нед. (видео) и +52 нед. (ТВ)",
     "video_lag_weeks": {
       "label": "Задержка окна домашнего видео",
@@ -98,6 +100,7 @@
     "table": "3.3",
     "pages": "106-107",
     "verified": "page",
+    "citation_id": "vogel2020_table_3_3",
     "note": "поступления студий-членов MPAA составляют около 95% всей прокатной выручки дистрибьюторов США, значение за 2008 г. является авторской оценкой (Vogel 2020, табл. 3.3, примеч. c, стр. 106-107); доля для США занижена на 1-2 процентных пункта из-за невычтенных налогов на билеты (примеч. d). De Vany и Walls (1999) используют 0.5 как грубую оценку средней доли проката"
   },
   "studio_receipts_by_window_worldwide": {
@@ -120,6 +123,7 @@
     "table": "3.6",
     "page": 117,
     "verified": "page",
+    "citation_id": "vogel2020_table_3_6",
     "note": "таблица 3.6 Vogel (2020, стр. 117) по сводным данным Epstein (2005; 2010), Slate.com и MPAA; кинотеатры - мировые прокатные поступления студий (внутренние и зарубежные); в печатной таблице источника для 1980 и 1990 гг. сумма окон кинотеатров, видео и ТВ расходится с итоговой колонкой (4.9+2.2+4.1 = 11.2 против 9.2 и 6.8+6.5+10.1 = 23.4 против 22.4, при этом доля кинотеатров соответствует итогу), поэтому при разложении внекинотеатрального мультипликатора между видео и ТВ берутся их относительные доли в сумме этих двух окон"
   },
   "exhibition_terms": {
@@ -131,7 +135,8 @@
     "min_run_weeks": 4,
     "source": "dvw1996",
     "page": 1496,
-    "verified": "page"
+    "verified": "page",
+    "citation_id": "dvw1996_p1496"
   },
   "mpaa_average_cost_musd": {
     "label": "Средний бюджет фильма MPAA",
@@ -143,6 +148,7 @@
     "table": "4.2",
     "page": 144,
     "verified": "page",
+    "citation_id": "vogel2020_table_4_2",
     "values": {
       "1980": {"releases": 161, "negative": 9.4, "ads": 3.5, "prints": 0.8},
       "1985": {"releases": 153, "negative": 16.8, "ads": 5.2, "prints": 1.2},
@@ -192,7 +198,145 @@
       "source": "vogel2020",
       "table": "4.2",
       "verified": "derived",
+      "citation_id": "vogel2020_table_4_2",
       "note": "отношение затрат на рекламу и копии к производственной стоимости фильма по всем 18 опорным годам таблицы 4.2 Vogel (2020, стр. 144)"
+    }
+  },
+  "pdf_citations": {
+    "vogel2020_table_4_2": {
+      "source": "vogel2020",
+      "source_type": "Книга",
+      "verified": "page",
+      "location": "Табл. 4.2, с. 144",
+      "table_excerpt": {
+        "title": "Table 4.2. Marketing and negative cost expenditures for major film releases, 1980-2018",
+        "columns": ["Year", "MPAA releases", "Negatives ($M)", "Ads ($M)", "Prints ($M)", "Total ($M)"],
+        "rows": [
+          ["1980", "161", "9.4", "3.5", "0.8", "13.7"],
+          ["1985", "153", "16.8", "5.2", "1.2", "23.2"],
+          ["1995", "234", "36.4", "15.4", "2.4", "54.1"],
+          ["2005", "194", "63.6", "32.4", "3.8", "99.8"]
+        ],
+        "footnote": "a Costs include studio overhead and capitalized interest. c Prints and ads combined in releasing cost estimates after 2005. Source: MPAA and author estimates."
+      },
+      "model_note": "В модели используется линейная интерполяция по всем 18 опорным годам таблицы (1980-2005): средний бюджет фильма (Negatives) и доля маркетинга с копиями (Ads + Prints) / Negatives."
+    },
+    "vogel2020_table_3_3": {
+      "source": "vogel2020",
+      "source_type": "Книга",
+      "verified": "page",
+      "location": "Табл. 3.3, с. 106-107",
+      "table_excerpt": {
+        "title": "Table 3.3. Motion picture theater industry statistics, 1965-2018",
+        "columns": ["Year", "Total U.S. bo ($M)", "MPAA U.S. rentals ($M)", "MPAA U.S. rentals % of bo"],
+        "rows": [
+          ["1980", "2,748.5", "1,182.6", "43.0"],
+          ["1985", "3,749.4", "1,109.1", "29.6"],
+          ["1995", "5,269.0", "2,393.7", "43.6"],
+          ["2005", "8,832.0", "3,486.0", "38.8"]
+        ],
+        "footnote": "c MPAA rentals are assumed to be about 95% of total U.S. rentals. Author's rentals estimates from 2008 to 2013. d Rentals percentage for United States is understated by 1-2% because state admissions taxes are not deducted from box-office figures."
+      },
+      "model_note": "Прокатная доля студий США (MPAA U.S. rentals % of bo) интерполируется по 21 опорному году таблицы (1980-2008)."
+    },
+    "vogel2020_table_3_6": {
+      "source": "vogel2020",
+      "source_type": "Книга",
+      "verified": "page",
+      "location": "Табл. 3.6, с. 117",
+      "table_excerpt": {
+        "title": "Table 3.6. Film industry sources of revenue: Worldwide studio receipts, in US$ billions (2018 dollars), 1948-2007",
+        "columns": ["Year", "Theater", "Video/DVD", "TV (a)", "Total", "Theater share (%)"],
+        "rows": [
+          ["1980", "4.9", "2.2", "4.1", "9.2", "53.3"],
+          ["1985", "3.3", "2.6", "7.4", "13.3", "24.8"],
+          ["1995", "6.2", "11.9", "11.6", "29.7", "20.9"],
+          ["2005", "7.0", "22.6", "16.9", "46.5", "15.1"]
+        ],
+        "footnote": "a Includes both PPV and Subscription pay TV and free TV (networks, cable, and local stations). Sources: Epstein (2005; 2010, p. 180), Slate.com, and MPAA."
+      },
+      "model_note": "Доля кинотеатров в мировых поступлениях задает множитель вторичной выручки; между видео и ТВ он делится пропорционально их долям в сумме этих двух колонок."
+    },
+    "vogel2020_p182_note35": {
+      "source": "vogel2020",
+      "source_type": "Книга",
+      "verified": "page",
+      "location": "Гл. 4, примеч. 35, с. 182",
+      "quotes": [
+        {
+          "text": "By 2009, the average theater-to-DVD window had been abbreviated to 4 months and 11 days, as compared with 5 months and 22 days in 1997."
+        },
+        {
+          "text": "The television windows after theatrical release are in approximately the following sequence: pay-per-view to satellite and cable, 180 days after; subscription TV (HBO, Showtime, etc.), one year after; network television (usually three runs), two years after..."
+        }
+      ],
+      "model_note": "5 месяцев 22 дня (~25 нед. для доцифровой эпохи) округлены до +26 нед. для окна домашнего видео; 1 год для подписочного ТВ соответствует +52 нед. Мировые доли окон берутся из табл. 3.6 (с. 117)."
+    },
+    "dvw1996_p1496": {
+      "source": "dvw1996",
+      "source_type": "Статья",
+      "verified": "page",
+      "location": "С. 1496 (раздел Contracting)",
+      "quotes": [
+        {
+          "text": "The contract to exhibit a film usually requires the cinema to show it for a minimum number of weeks; 4 weeks is a common minimum, though 6 and 8 week minimums are sometimes used. In addition, the contract contains a 'hold-over' clause that requires the cinema to continue the film another week if the previous week's box office revenue exceeds a stipulated amount."
+        },
+        {
+          "text": "The minimum rental rate declines over the run; a typical arrangement might be a minimum of 70, 70, 60 and 40% of the total box office revenue in the first, second, third and fourth weeks, respectively. Additional weeks beyond the contract period often go at 40%, but the 90-10 split continues to hold throughout the run for reasons we will explain later."
+        }
+      ],
+      "model_note": "Минимальный срок кинотеатрального проката в модели принят равным 4 неделям по типовому нижнему порогу прокатного контракта."
+    },
+    "vogel2020_p179_p235_shoot": {
+      "source": "vogel2020",
+      "source_type": "Книга",
+      "verified": "page",
+      "location": "Гл. 4, примеч. 28, с. 179; гл. 5, с. 235",
+      "quotes": [
+        {
+          "location": "Гл. 4, примеч. 28, с. 179",
+          "text": "Such costs had, on average, approximately doubled to $200,000 a day (for an \"A\" title) in the early 1990s as compared with the cost ten years earlier, while average shooting schedules had expanded from around 40 days to 60 days over the same time."
+        },
+        {
+          "location": "Гл. 5, с. 235",
+          "text": "Detailed budgets for a major feature film shoot lasting ten weeks can easily run to 80 pages and cover several hundred item expense categories."
+        }
+      ],
+      "model_note": "40-60 съемочных дней (8-12 нед.) и ориентир 10 нед. для крупного студийного релиза задают масштаб формулы (10 нед. при среднем бюджете года); базовая линейная форма и разброс 0.5-1.5x взяты из кода Bertolotti & Roman (2022)."
+    },
+    "vogel2020_p96_p168_talent": {
+      "source": "vogel2020",
+      "source_type": "Книга",
+      "verified": "page",
+      "location": "Гл. 3, с. 96; гл. 4, с. 168",
+      "quotes": [
+        {
+          "location": "Гл. 3, с. 96",
+          "text": "Hollywood is always in flux, a prototype of the emerging network economy, assembling and disassembling itself from one deal and one picture and one technology to the next."
+        },
+        {
+          "location": "Гл. 4, с. 168",
+          "text": "The old studio system in which leading performers were under contract and films were a one-time profit opportunity has now morphed into a serial brand franchise business (e.g., Star Wars) wherein the majors control the underlying brands."
+        }
+      ],
+      "model_note": "В условиях попроектного найма команд после распада долгосрочных студийных контрактов отмена проектов при банкротстве сразу возвращает занятых участников в общий пул."
+    },
+    "vogel2020_milestones": {
+      "source": "vogel2020",
+      "source_type": "Книга",
+      "verified": "page",
+      "location": "Табл. 3.3 (с. 106-107), 3.6 (с. 117), 4.2 (с. 144)",
+      "table_excerpt": {
+        "title": "Таблицы Vogel (2020), объединенные в сводке вех",
+        "columns": ["Таблица", "Страницы", "Оригинальный заголовок", "Ряд в модели"],
+        "rows": [
+          ["Табл. 3.3", "с. 106-107", "Motion picture theater industry statistics, 1965-2018", "Доля проката студий США"],
+          ["Табл. 3.6", "с. 117", "Film industry sources of revenue: Worldwide studio receipts, in US$ billions (2018 dollars), 1948-2007", "Доля кинотеатров и мировые окна"],
+          ["Табл. 4.2", "с. 144", "Marketing and negative cost expenditures for major film releases, 1980-2018", "Средний бюджет MPAA и маркетинг/копии"]
+        ],
+        "footnote": "Все опорные значения перенесены напрямую из таблиц 3.3, 3.6 и 4.2 монографии Vogel (2020, 10th ed., Cambridge University Press)."
+      },
+      "model_note": "Сводная таблица объединяет три таблицы монографии по общим опорным годам 1980-2005; подробный фрагмент каждой таблицы доступен по кнопке \"Литература\" в строках выше."
     }
   }
 }

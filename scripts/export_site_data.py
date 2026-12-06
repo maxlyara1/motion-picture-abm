@@ -58,14 +58,14 @@ CANONICAL_STATUSES = {
 }
 
 PROVENANCE_BADGE_MAP = {
-    "page": ["PDF"],
-    "derived": ["PDF"],
+    "page": ["Литература"],
+    "derived": ["Литература"],
     "code": ["Код"],
     "calibrated": ["Подбор по данным"],
     "stylized": ["Допущение"],
-    "page+code": ["PDF", "Код"],
+    "page+code": ["Литература", "Код"],
     "code+stylized": ["Код", "Допущение"],
-    "page+stylized": ["PDF", "Допущение"],
+    "page+stylized": ["Литература", "Допущение"],
 }
 
 # Структурные карты идентификаторов (без дублирования прозы)
@@ -1175,6 +1175,85 @@ def _format_assumption_value(key: str, val: object) -> str:
     return str(val)
 
 
+def _parse_source_bib_and_url(source_key: str, sources_map: dict[str, str]) -> tuple[str, str]:
+    raw = sources_map[source_key].strip()
+    m_doi = re.search(r"https://doi\.org/\S+", raw)
+    assert m_doi, f"Нет DOI в literature_params.json['sources'][{source_key!r}]"
+    url = m_doi.group(0).rstrip(";,.")
+    bib = raw[: m_doi.start()].strip()
+    if not bib.endswith("."):
+        bib = bib.rstrip(";,") + "."
+    assert bib, f"Пустая библиография для источника {source_key!r}"
+    return bib, url
+
+
+def _build_pdf_citations(lit: dict, sources_map: dict[str, str]) -> dict[str, dict]:
+    raw_citations = lit.get("pdf_citations")
+    assert isinstance(raw_citations, dict) and raw_citations, (
+        "Отсутствует непустой словарь pdf_citations в literature_params.json"
+    )
+    compiled: dict[str, dict] = {}
+    for cid, cdata in raw_citations.items():
+        assert isinstance(cdata, dict), f"Некорректная запись цитаты {cid!r}"
+        src_key = cdata.get("source")
+        assert src_key in sources_map, f"Неизвестный источник {src_key!r} в pdf_citations[{cid!r}]"
+        bib, url = _parse_source_bib_and_url(src_key, sources_map)
+        location = str(cdata.get("location") or "").strip()
+        assert location, f"Пустой location в pdf_citations[{cid!r}]"
+        source_type = str(cdata.get("source_type") or "").strip()
+        assert source_type in {"Книга", "Статья"}, (
+            f"Некорректный source_type={source_type!r} в pdf_citations[{cid!r}]"
+        )
+
+        quotes_raw = cdata.get("quotes") or []
+        quotes: list[dict[str, str]] = []
+        for q in quotes_raw:
+            assert isinstance(q, dict) and str(q.get("text") or "").strip(), (
+                f"Пустая цитата в pdf_citations[{cid!r}]"
+            )
+            q_obj = {"text": str(q["text"]).strip()}
+            if q.get("location"):
+                q_obj["location"] = str(q["location"]).strip()
+            quotes.append(q_obj)
+
+        table_raw = cdata.get("table_excerpt")
+        table_excerpt = None
+        if table_raw is not None:
+            assert isinstance(table_raw, dict), f"Некорректный table_excerpt в pdf_citations[{cid!r}]"
+            t_title = str(table_raw.get("title") or "").strip()
+            t_cols = [str(c).strip() for c in (table_raw.get("columns") or []) if str(c).strip()]
+            t_rows = [[str(cell).strip() for cell in r] for r in (table_raw.get("rows") or [])]
+            assert t_title and t_cols and t_rows, f"Неполный table_excerpt в pdf_citations[{cid!r}]"
+            for r in t_rows:
+                assert len(r) == len(t_cols), (
+                    f"Несовпадение числа колонок в table_excerpt[{cid!r}]: {r!r} vs {t_cols!r}"
+                )
+            table_excerpt = {
+                "title": t_title,
+                "columns": t_cols,
+                "rows": t_rows,
+                "footnote": str(table_raw.get("footnote") or "").strip(),
+            }
+
+        assert quotes or table_excerpt, (
+            f"Цитата pdf_citations[{cid!r}] должна содержать quotes или table_excerpt"
+        )
+
+        compiled[cid] = {
+            "id": cid,
+            "source_key": src_key,
+            "source_type": source_type,
+            "short_source": _short_author_year(src_key, sources_map),
+            "location": location,
+            "bibliographic": bib,
+            "url": url,
+            "quotes": quotes,
+            "table_excerpt": table_excerpt,
+            "model_note": str(cdata.get("model_note") or "").strip(),
+        }
+    return compiled
+
+
 def _build_reference_params(
     base_params,
     empirical: dict,
@@ -1187,12 +1266,25 @@ def _build_reference_params(
     lit = json.loads(LITERATURE_PARAMS.read_text(encoding="utf-8"))
     ass = json.loads(MODEL_ASSUMPTIONS.read_text(encoding="utf-8"))
     sources_map = lit["sources"]
+    pdf_citations = _build_pdf_citations(lit, sources_map)
     verification_legend = dict(ass["verification_legend"])
-    assert set(verification_legend.keys()) == {"PDF", "Код", "Подбор по данным", "Допущение"}
+    assert set(verification_legend.keys()) == {"Литература", "Код", "Подбор по данным", "Допущение"}
 
     producer_blocks: dict[str, list[dict]] = {}
     global_market_params: list[dict] = []
     v1_stub_params: list[dict] = []
+
+    def _resolve_citation_id(entry: dict, badges: list[str], ctx: str) -> str | None:
+        cid = entry.get("citation_id")
+        if "Литература" in badges:
+            assert cid and cid in pdf_citations, (
+                f"Элемент {ctx!r} имеет бейдж Литература, но citation_id={cid!r} отсутствует в pdf_citations"
+            )
+            return str(cid)
+        if cid is not None:
+            assert cid in pdf_citations, f"Неизвестный citation_id={cid!r} в {ctx!r}"
+            return str(cid)
+        return None
 
     def _add_block_param(block_id: str, row: dict) -> None:
         assert block_id in ALL_15_BLOCK_IDS, f"Неизвестный блок параметра: {block_id!r}"
@@ -1378,29 +1470,33 @@ def _build_reference_params(
     global_by_key: dict[str, dict] = {}
 
     for where_key, entry, block_val, global_val, justification, badges, src_ref, include_in_block in lit_entries:
+        cid = _resolve_citation_id(entry, badges, f"literature_params.json::{where_key}")
         if include_in_block:
-            _add_block_param(
-                entry["block"],
-                {
-                    "key": where_key.split(",")[0].strip(),
-                    "label": entry["label"],
-                    "value": block_val,
-                    "where_file": "literature_params.json",
-                    "where_key": where_key,
-                    "detail_label": entry["detail_label"],
-                    "formula": entry.get("formula"),
-                    "justification": justification,
-                    "badges": badges,
-                    "source_group": "literature",
-                },
-            )
+            block_row = {
+                "key": where_key.split(",")[0].strip(),
+                "label": entry["label"],
+                "value": block_val,
+                "where_file": "literature_params.json",
+                "where_key": where_key,
+                "detail_label": entry["detail_label"],
+                "formula": entry.get("formula"),
+                "justification": justification,
+                "badges": badges,
+                "source_group": "literature",
+            }
+            if cid:
+                block_row["citation_id"] = cid
+            _add_block_param(entry["block"], block_row)
         if entry.get("global_table"):
-            global_by_key[where_key] = {
+            g_row = {
                 "param": entry["label"],
                 "value": global_val or block_val,
                 "source": src_ref,
                 "badges": badges,
             }
+            if cid:
+                g_row["citation_id"] = cid
+            global_by_key[where_key] = g_row
 
     for gk in global_order:
         assert gk in global_by_key, f"Параметр {gk!r} не попал в global_market_params"
@@ -1416,6 +1512,7 @@ def _build_reference_params(
                 continue
             val_str = _format_assumption_value(key, entry["value"])
             badges = _badges_from_flag(entry["provenance"], verification_legend)
+            cid = _resolve_citation_id(entry, badges, f"model_assumptions.json::{group_name}.{key}")
             row = {
                 "key": key,
                 "label": entry["label"],
@@ -1428,19 +1525,22 @@ def _build_reference_params(
                 "badges": badges,
                 "source_group": group_name,
             }
+            if cid:
+                row["citation_id"] = cid
             _add_block_param(bid, row)
             if entry.get("scope") == "v1_stub":
                 # Для компактной сводной таблицы в <dialog> берем первую смысловую клаузу канонического justification
                 concise_role = re.split(r":\s+|\s*\(", entry["justification"], maxsplit=1)[0].rstrip(" ,;.") + "."
-                v1_stub_params.append(
-                    {
-                        "key": key,
-                        "param": entry["label"],
-                        "value": val_str,
-                        "role": concise_role,
-                        "badges": badges,
-                    }
-                )
+                stub_row = {
+                    "key": key,
+                    "param": entry["label"],
+                    "value": val_str,
+                    "role": concise_role,
+                    "badges": badges,
+                }
+                if cid:
+                    stub_row["citation_id"] = cid
+                v1_stub_params.append(stub_row)
 
     assert len(v1_stub_params) == 3, f"Ожидалось 3 параметра заглушки v1.1, получено {len(v1_stub_params)}"
     stub_order = {"delta_level": 0, "decay_gamma_min_year": 1, "competition_dilution": 2}
@@ -1505,11 +1605,16 @@ def _build_reference_params(
     weeks_yr = int(base_params.season.weeks_per_year)
     annual_rates = [(pr.n_top100 / med_n) * script_rate * weeks_yr for pr in peers]
 
+    assert "vogel2020_milestones" in pdf_citations, (
+        "Отсутствует vogel2020_milestones в pdf_citations"
+    )
+
     return {
         "producer_blocks": producer_blocks,
         "global_market_params": global_market_params,
         "vogel_milestones": vogel_milestones_table,
         "v1_stub_params": v1_stub_params,
+        "pdf_citations": pdf_citations,
         "verification_legend": [
             {"badge": k, "text": v} for k, v in verification_legend.items()
         ],
@@ -1521,6 +1626,7 @@ def _build_reference_params(
                 f"Опорные вехи {_short_author_year('vogel2020', sources_map)}, "
                 f"табл. {rs_tab['table']}, {win_tab['table']} и {cost_tab['table']}"
             ),
+            "vogel_milestones_citation_id": "vogel2020_milestones",
         },
         "summary_numbers": {
             "initial_capital_years": _fmt_num(cap_years),
@@ -1909,7 +2015,8 @@ def main() -> None:
         f"param_blocks={len(reference_params['producer_blocks'])}, "
         f"verified_fields={producer_doc['verified_fields_count']}, "
         f"global_params={len(reference_params['global_market_params'])}, "
-        f"stub_params={len(reference_params['v1_stub_params'])}"
+        f"stub_params={len(reference_params['v1_stub_params'])}, "
+        f"pdf_citations={len(reference_params['pdf_citations'])}"
     )
     for sid, sc in scenarios.items():
         s = sc["summary"]
