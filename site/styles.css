@@ -998,18 +998,85 @@ body {
 .inspector-links-row {
   display: flex;
   flex-direction: column;
-  gap: 2.5px;
+  gap: 5px;
 }
 
-.inspector-link-line {
-  font-size: 11.6px;
-  line-height: 1.36;
-  color: var(--ink-body);
+.inspector-links-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inspector-link-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
 }
 
 .inspector-link-dir {
+  font-size: 10.6px;
   font-weight: 700;
+  letter-spacing: 0.01em;
   color: var(--ink-title);
+  line-height: 1.25;
+}
+
+.inspector-link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inspector-link-item {
+  font-size: 11.4px;
+  line-height: 1.38;
+  color: var(--ink-body);
+  padding-inline-start: 8px;
+  border-inline-start: 2px solid var(--border);
+}
+
+.inspector-link-peers {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  margin-inline-end: 3px;
+  vertical-align: baseline;
+}
+
+.inspector-link-peer {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  color: var(--ink-title);
+  font-family: inherit;
+  font-size: 10.9px;
+  font-weight: 650;
+  line-height: 1.32;
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.inspector-link-peer:hover {
+  color: var(--accent-cobalt);
+  border-color: color-mix(in srgb, var(--accent-cobalt) 42%, var(--border));
+  background: color-mix(in srgb, var(--accent-cobalt) 8%, var(--bg-subtle));
+}
+
+.inspector-link-peer:focus-visible {
+  outline: 2px solid var(--accent-cobalt);
+  outline-offset: 1px;
+}
+
+.inspector-link-why {
+  color: var(--ink-body);
 }
 
 .inspector-data-row {
@@ -1495,7 +1562,7 @@ body {
 .producer-edge-tooltip {
   position: absolute;
   z-index: 20;
-  max-width: 290px;
+  max-width: 320px;
   padding: 6px 9px;
   border-radius: 7px;
   background: var(--bg-card);
@@ -1506,6 +1573,12 @@ body {
   font-weight: 500;
   line-height: 1.35;
   pointer-events: none;
+}
+
+.producer-edge-tooltip-item + .producer-edge-tooltip-item {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
 }
 
 .pulse-ring {
@@ -2394,9 +2467,30 @@ dialog::backdrop {
     font-size: 11.9px;
     line-height: 1.4;
   }
-  .inspector-link-line {
-    font-size: 11.1px;
+  .inspector-links-row {
+    gap: 3.5px;
+  }
+  .inspector-links-groups {
+    gap: 4.5px;
+  }
+  .inspector-link-group {
+    gap: 2.5px;
+  }
+  .inspector-link-dir {
+    font-size: 10.1px;
+  }
+  .inspector-link-list {
+    gap: 3px;
+  }
+  .inspector-link-item {
+    font-size: 10.7px;
     line-height: 1.32;
+    padding-inline-start: 7px;
+  }
+  .inspector-link-peer {
+    font-size: 10.2px;
+    padding: 0 5px;
+    line-height: 1.28;
   }
   .inspector-highlight {
     padding: 7px 9px;

@@ -1517,61 +1517,51 @@
       p0: [84, 80.2], p1: [84, 77.3], color: "emerald_edge",
       from: ["greenlight"], to: ["vector"],
       groups: ["gl-vec"], hoverGroup: "gl-vec",
-      reason: "Одобренная заявка, нанятая команда и бюджет фиксируют карточку фильма",
     },
     {
       p0: [84, 61.5], p1: [84, 58.8], color: "emerald_edge",
       from: ["vector"], to: ["stages"],
       groups: ["vec-stg"], hoverGroup: "vec-stg",
-      reason: "Утвержденный вектор и бюджет запускают три стадии производства",
     },
     {
       p0: [141.5, 80.2], p1: [141.5, 77.3], color: "amber_edge",
       from: ["calendar"], to: ["release"],
       groups: ["cal-rel"], hoverGroup: "cal-rel",
-      reason: "Выбранная неделя премьеры запускает рекламные траты и кассовый прокат",
     },
     {
       p0: [141.5, 61.5], p1: [141.5, 58.8], color: "amber_edge",
       from: ["release"], to: ["capital_update"],
       groups: ["rel-cap"], hoverGroup: "rel-cap",
-      reason: "Доля проката и выплаты видео/ТВ пополняют резерв компании",
     },
     {
       p0: [114.5, 25.4], p1: [108.3, 25.4], color: "blue_edge",
       from: ["fb_eval"], to: ["fb_shift"],
       groups: ["fb-ev-sh"], hoverGroup: "fb-ev-sh",
-      reason: "На этапе v1.2 оценка фильма будет сдвигать отношение зрителей к команде и студии",
     },
     {
       p0: [59.7, 25.4], p1: [53.5, 25.4], color: "violet_edge",
       from: ["fb_shift"], to: ["fb_return"],
       groups: ["fb-sh-ret"], hoverGroup: "fb-sh-ret",
-      reason: "На этапе v1.2 сдвиг доверия и репутации будет готовиться к возврату на вход цикла",
     },
     {
       p0: [141.5, 45.0], p1: [141.5, 37.4], color: "blue_edge",
       from: ["release"], to: ["fb_eval"],
       groups: ["rel-fb"], hoverGroup: "rel-fb",
-      reason: "На этапе v1.2 вышедший фильм будет попадать к зрителям и запускать оценки аудитории",
     },
     {
       p0: [26.5, 37.4], p1: [26.5, 45.0], color: "violet_edge",
-      from: ["fb_return"], to: ["capital", "talent"],
+      from: ["fb_return"], to: ["capital", "talent", "crew"],
       groups: ["fb-in"], hoverGroup: "fb-in",
-      reason: "На этапе v1.2 обновленная репутация и доверие будут возвращаться в пул талантов и студию",
     },
     {
       p0: [54.0, 86.3], p1: [60.0, 86.3], color: "company_edge",
       from: ["capital", "talent", "crew"], to: ["greenlight"],
       groups: ["cap-gl", "tal-gl", "crew-gl", "bus-gl"], hoverGroup: "bus-gl",
-      reason: "Капитал, свободные таланты и масштаб группы поступают на отбор проекта",
     },
     {
       p0: [114.0, 86.3], p1: [120.0, 86.3], color: "emerald_edge",
       from: ["stages"], to: ["calendar"],
       groups: ["stages-cal"], hoverGroup: "stages-cal",
-      reason: "Готовый фильм после постпродакшна выходит на выбор недели премьеры",
     },
   ];
 
@@ -1580,45 +1570,65 @@
       x0: 48, y0: 86.3, x1: 54, y1: 86.3, color: "company_edge",
       from: ["capital"], to: ["greenlight"],
       groups: ["cap-gl", "bus-gl"], hoverGroup: "cap-gl",
-      reason: "Резерв и лимит бюджета проверяются перед запуском каждого проекта",
     },
     {
       x0: 48, y0: 69.4, x1: 54, y1: 69.4, color: "company_edge",
       from: ["talent"], to: ["greenlight"],
       groups: ["tal-gl", "bus-gl"], hoverGroup: "tal-gl",
-      reason: "Свободные актеры, режиссеры и сценаристы нанимаются под жанры заявки",
     },
     {
       x0: 48, y0: 52.9, x1: 54, y1: 52.9, color: "company_edge",
       from: ["crew"], to: ["greenlight"],
       groups: ["crew-gl", "bus-gl"], hoverGroup: "crew-gl",
-      reason: "Технический масштаб съемочной группы учитывается при запуске проекта",
     },
     {
       x0: 54, y0: 69.4, x1: 54, y1: 86.3, color: "company_edge",
       from: ["talent", "crew"], to: ["greenlight"],
       groups: ["tal-gl", "crew-gl", "bus-gl"], hoverGroup: "bus-gl",
-      reason: "Свободные таланты и ресурс группы сходятся на входе отбора проекта",
     },
     {
       x0: 54, y0: 52.9, x1: 54, y1: 69.4, color: "company_edge",
       from: ["crew"], to: ["greenlight"],
       groups: ["crew-gl", "bus-gl"], hoverGroup: "crew-gl",
-      reason: "Технический масштаб съемочной группы учитывается при запуске проекта",
     },
     {
       x0: 108, y0: 52.9, x1: 114, y1: 52.9, color: "emerald_edge",
       from: ["stages"], to: ["calendar"],
       groups: ["stages-cal"], hoverGroup: "stages-cal",
-      reason: "Готовый фильм после постпродакшна выходит на выбор недели премьеры",
     },
     {
       x0: 114, y0: 52.9, x1: 114, y1: 86.3, color: "emerald_edge",
       from: ["stages"], to: ["calendar"],
       groups: ["stages-cal"], hoverGroup: "stages-cal",
-      reason: "Готовый фильм после постпродакшна выходит на выбор недели премьеры",
     },
   ];
+
+  let activeSelectProducerBlock = null;
+
+  function sameIdSet(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((id) => b.includes(id));
+  }
+
+  function resolveEdgeTooltipEntries(seg) {
+    const edges = (DATA.producer_connections && DATA.producer_connections.edges) || [];
+    const exact = edges.find((e) => sameIdSet(e.from, seg.from) && sameIdSet(e.to, seg.to));
+    if (exact) {
+      return [exact];
+    }
+    const merged = edges.filter(
+      (e) => e.from.every((id) => seg.from.includes(id)) && sameIdSet(e.to, seg.to)
+    );
+    if (merged.length > 0) {
+      return merged;
+    }
+    throw new Error(
+      "Не найдена каноническая связь в DATA.producer_connections.edges для " +
+        seg.from.join(",") +
+        " -> " +
+        seg.to.join(",")
+    );
+  }
 
   function renderProducerSchema() {
     const wrap = document.getElementById("producer-svg-container");
@@ -1679,9 +1689,22 @@
     tooltip.className = "producer-edge-tooltip";
     tooltip.hidden = true;
 
-    function showEdgeTooltip(evt, reason) {
-      if (!reason) return;
-      tooltip.textContent = reason;
+    function showEdgeTooltip(evt, entries) {
+      if (!Array.isArray(entries) || entries.length === 0) return;
+      if (entries.length === 1) {
+        tooltip.textContent = entries[0].why;
+      } else {
+        tooltip.innerHTML = entries
+          .map(
+            (e) =>
+              '<div class="producer-edge-tooltip-item"><strong>' +
+              escapeHtml(e.from_label) +
+              ":</strong> " +
+              escapeHtml(e.why) +
+              "</div>"
+          )
+          .join("");
+      }
       tooltip.hidden = false;
       const rect = wrap.getBoundingClientRect();
       const relX = evt.clientX - rect.left;
@@ -1711,6 +1734,7 @@
     function addProducerEdge(x1, y1, x2, y2, color, markerId, meta) {
       const edgeGroups = Array.isArray(meta.groups) && meta.groups.length > 0 ? meta.groups : ["edge"];
       const hoverGroup = meta.hoverGroup || edgeGroups[0];
+      const tooltipEntries = resolveEdgeTooltipEntries(meta);
       const g = svgEl("g", {
         class: "svg-edge producer-edge",
         "data-from": meta.from.join(","),
@@ -1744,10 +1768,10 @@
       );
       g.addEventListener("mouseenter", function (evt) {
         setHoveredEdgeGroup(hoverGroup, true);
-        showEdgeTooltip(evt, meta.reason);
+        showEdgeTooltip(evt, tooltipEntries);
       });
       g.addEventListener("mousemove", function (evt) {
-        showEdgeTooltip(evt, meta.reason);
+        showEdgeTooltip(evt, tooltipEntries);
       });
       g.addEventListener("mouseleave", function () {
         setHoveredEdgeGroup(hoverGroup, false);
@@ -1812,6 +1836,8 @@
       renderProducerInspector(blockId);
       persistState();
     }
+
+    activeSelectProducerBlock = selectBlock;
 
     // 12 основных кликабельных блоков
     Object.values(PRODUCER_BLOCKS).forEach((box) => {
@@ -1983,31 +2009,72 @@
     highlightProducerEdges(state.producerSelectedBlock);
   }
 
-  function deriveBlockLinks(blockId) {
-    const incoming = [];
-    const outgoing = [];
-    const titleOf = (id) => (PRODUCER_DOC_BLOCKS[id] ? PRODUCER_DOC_BLOCKS[id].title : id);
-
-    PRODUCER_STRAIGHT_ARROWS.forEach((edge) => {
-      if (edge.to.includes(blockId)) {
-        edge.from.forEach((srcId) => {
-          const t = titleOf(srcId);
-          if (!incoming.includes(t)) incoming.push(t);
-        });
+  function groupBlockConnections(items) {
+    const groups = [];
+    const byWhy = new Map();
+    (items || []).forEach((item) => {
+      let grp = byWhy.get(item.why);
+      if (!grp) {
+        grp = { peers: [], why: item.why };
+        byWhy.set(item.why, grp);
+        groups.push(grp);
       }
-      if (edge.from.includes(blockId)) {
-        edge.to.forEach((dstId) => {
-          const t = titleOf(dstId);
-          if (!outgoing.includes(t)) outgoing.push(t);
-        });
+      if (!grp.peers.some((p) => p.peer_id === item.peer_id)) {
+        grp.peers.push({ peer_id: item.peer_id, peer_title: item.peer_title });
       }
     });
+    return groups;
+  }
 
-    if (incoming.length === 0 && outgoing.length === 0) return null;
-    return {
-      incoming: incoming.join(", "),
-      outgoing: outgoing.join(", "),
-    };
+  function renderConnectionGroupHtml(dirLabel, items) {
+    const grouped = groupBlockConnections(items);
+    if (grouped.length === 0) return "";
+    const listHtml = grouped
+      .map((grp) => {
+        const peersHtml = grp.peers
+          .map(
+            (p) =>
+              '<button type="button" class="inspector-link-peer" data-jump-block="' +
+              escapeHtml(p.peer_id) +
+              '">' +
+              escapeHtml(p.peer_title) +
+              "</button>"
+          )
+          .join("");
+        return (
+          '<li class="inspector-link-item">' +
+          '<span class="inspector-link-peers">' + peersHtml + "</span> " +
+          '<span class="inspector-link-why">' + escapeHtml(grp.why) + "</span>" +
+          "</li>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="inspector-link-group">' +
+      '  <span class="inspector-link-dir">' + dirLabel + "</span>" +
+      '  <ul class="inspector-link-list">' + listHtml + "</ul>" +
+      "</div>"
+    );
+  }
+
+  function renderBlockLinksHtml(blockId) {
+    const entry =
+      DATA.producer_connections &&
+      DATA.producer_connections.by_block &&
+      DATA.producer_connections.by_block[blockId];
+    if (!entry) return "";
+    const inHtml = renderConnectionGroupHtml("Получает &lt;-", entry.incoming);
+    const outHtml = renderConnectionGroupHtml("Передает -&gt;", entry.outgoing);
+    if (!inHtml && !outHtml) return "";
+    return (
+      '<div class="inspector-links-row">' +
+      '  <span class="inspector-quiet-label">Связи</span>' +
+      '  <div class="inspector-links-groups">' +
+      inHtml +
+      outHtml +
+      "  </div>" +
+      "</div>"
+    );
   }
 
   function renderProducerInspector(blockId) {
@@ -2138,18 +2205,7 @@
       "  </div>" +
       "</div>";
 
-    const links = deriveBlockLinks(block.id);
-    const linksHtml = links
-      ? '<div class="inspector-links-row">' +
-        '  <span class="inspector-quiet-label">Связи</span>' +
-        (links.incoming
-          ? '  <div class="inspector-link-line"><span class="inspector-link-dir">Получает &lt;-</span> <span>' + escapeHtml(links.incoming) + "</span></div>"
-          : "") +
-        (links.outgoing
-          ? '  <div class="inspector-link-line"><span class="inspector-link-dir">Передает -&gt;</span> <span>' + escapeHtml(links.outgoing) + "</span></div>"
-          : "") +
-        "</div>"
-      : "";
+    const linksHtml = renderBlockLinksHtml(block.id);
 
     el.innerHTML =
       '<div class="inspector-head inspector-head-clean">' +
@@ -2187,6 +2243,24 @@
       paramsPanel.hidden = next !== "params";
       sourcesPanel.hidden = next !== "sources";
       persistState();
+    });
+
+    el.querySelectorAll("[data-jump-block]").forEach((btn) => {
+      btn.addEventListener("click", function () {
+        const targetId = btn.dataset.jumpBlock;
+        if (!targetId || !isValidProducerBlock(targetId)) return;
+        if (typeof activeSelectProducerBlock === "function") {
+          activeSelectProducerBlock(targetId);
+        } else {
+          state.producerSelectedBlock = targetId;
+          renderProducerInspector(targetId);
+          persistState();
+        }
+        const targetBlock = PRODUCER_BLOCKS[targetId] || FORMAT_PILLS.find((p) => p.id === targetId);
+        if (targetBlock) {
+          announce("Выбран блок: " + targetBlock.title);
+        }
+      });
     });
 
     const gotoParamsBtn = document.getElementById("inspector-goto-params");

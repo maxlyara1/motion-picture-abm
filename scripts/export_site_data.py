@@ -101,6 +101,10 @@ PRODUCER_BLOCK_ID_BY_TITLE = {
 }
 
 ALL_15_BLOCK_IDS = list(PRODUCER_BLOCK_ID_BY_TITLE.values())
+CORE_12_BLOCK_IDS = [bid for bid in ALL_15_BLOCK_IDS if not bid.startswith("fmt_")]
+CORE_12_TITLE_TO_ID = {
+    title: bid for title, bid in PRODUCER_BLOCK_ID_BY_TITLE.items() if bid in CORE_12_BLOCK_IDS
+}
 
 STAGE_RU = {
     "PRE_PRODUCTION": "подготовка",
@@ -811,7 +815,7 @@ def _parse_producer_model(
     json_files: set[str],
     json_keys_by_file: dict[str, set[str]],
     lit_sources: dict[str, str],
-) -> tuple[dict, dict[str, list[dict]], dict[str, dict]]:
+) -> tuple[dict, dict[str, list[dict]], dict[str, dict], dict]:
     md_path = REPO_ROOT / "docs" / "producer_model.md"
     md_text = md_path.read_text(encoding="utf-8")
     lines = md_text.splitlines()
@@ -838,20 +842,20 @@ def _parse_producer_model(
     containers: list[dict[str, str]] = []
     blocks: dict[str, dict] = {}
     cur_section = ""
-    in_runtime_sub = False
+    in_aux_sub = False
 
     for raw in sec1_lines:
         s = raw.strip()
         if s.startswith("### "):
             heading = _strip_md(s[4:])
-            if heading.startswith("Файлы и поля данных в рантайме"):
-                in_runtime_sub = True
+            if heading.startswith(("Связи между блоками схемы", "Файлы и поля данных в рантайме")):
+                in_aux_sub = True
                 continue
-            in_runtime_sub = False
+            in_aux_sub = False
             cur_section = heading
             containers.append({"title": heading, "svg_title": _upper_keep_versions(heading)})
             continue
-        if in_runtime_sub:
+        if in_aux_sub:
             continue
         m = re.match(r"^-\s+\*\*(.+?)\*\*:\s*(.+)$", s)
         if m:
@@ -873,13 +877,80 @@ def _parse_producer_model(
                 "section": cur_section,
                 "status": status,
                 "title": b_title,
-                "mechanics": b_mech,
+                "mechanics": (b_mech[0].upper() + b_mech[1:]) if b_mech and b_mech[0].isalpha() else b_mech,
             }
 
     assert len(containers) == 5, f"Ожидалось ровно 5 контейнеров ### в Section 1, получено {len(containers)}"
     assert len(blocks) == 15, f"Ожидалось ровно 15 блоков в Section 1, получено {len(blocks)}"
     for bid in ALL_15_BLOCK_IDS:
         assert bid in blocks, f"Блок {bid!r} не распарсен из Section 1 docs/producer_model.md"
+
+    # 1.5. Подраздел "Связи между блоками схемы": канонический граф связей 12 основных блоков
+    conn_lines = _extract_section(md_text, "Связи между блоками схемы", level=3)
+    conn_headers, conn_rows = _parse_md_table(conn_lines)
+    assert conn_headers == ["Откуда", "Куда", "Что передается и зачем"], (
+        f"Неожиданные заголовки таблицы связей: {conn_headers!r}"
+    )
+    assert len(conn_rows) >= 12, f"Ожидалось >= 12 связей между блоками схемы, получено {len(conn_rows)}"
+
+    conn_edges: list[dict] = []
+    conn_by_block: dict[str, dict[str, list[dict]]] = {
+        bid: {"incoming": [], "outgoing": []} for bid in CORE_12_BLOCK_IDS
+    }
+    seen_edge_keys: set[tuple[tuple[str, ...], tuple[str, ...]]] = set()
+
+    for from_cell, to_cell, why_cell in conn_rows:
+        from_titles = [_strip_md(part) for part in from_cell.split(";") if part.strip()]
+        to_titles = [_strip_md(part) for part in to_cell.split(";") if part.strip()]
+        why_txt = _strip_md(why_cell)
+        assert from_titles, f"Пустое поле 'Откуда' в таблице связей: {from_cell!r}"
+        assert to_titles, f"Пустое поле 'Куда' в таблице связей: {to_cell!r}"
+        assert why_txt, f"Пустое описание связи {from_cell!r} -> {to_cell!r}"
+
+        from_ids: list[str] = []
+        for title in from_titles:
+            assert title in CORE_12_TITLE_TO_ID, (
+                f"Неизвестный блок в колонке 'Откуда' таблицы связей: {title!r}"
+            )
+            from_ids.append(CORE_12_TITLE_TO_ID[title])
+
+        to_ids: list[str] = []
+        for title in to_titles:
+            assert title in CORE_12_TITLE_TO_ID, (
+                f"Неизвестный блок в колонке 'Куда' таблицы связей: {title!r}"
+            )
+            to_ids.append(CORE_12_TITLE_TO_ID[title])
+
+        edge_key = (tuple(from_ids), tuple(to_ids))
+        assert edge_key not in seen_edge_keys, f"Дублирующаяся связь в таблице: {from_titles!r} -> {to_titles!r}"
+        seen_edge_keys.add(edge_key)
+
+        conn_edges.append(
+            {
+                "from": from_ids,
+                "to": to_ids,
+                "from_label": "; ".join(from_titles),
+                "to_label": "; ".join(to_titles),
+                "why": why_txt,
+            }
+        )
+        for src_id, src_title in zip(from_ids, from_titles):
+            for dst_id, dst_title in zip(to_ids, to_titles):
+                conn_by_block[src_id]["outgoing"].append(
+                    {"peer_id": dst_id, "peer_title": dst_title, "why": why_txt}
+                )
+                conn_by_block[dst_id]["incoming"].append(
+                    {"peer_id": src_id, "peer_title": src_title, "why": why_txt}
+                )
+
+    for bid in CORE_12_BLOCK_IDS:
+        assert conn_by_block[bid]["incoming"], f"У блока {bid!r} нет входящих связей в таблице docs/producer_model.md"
+        assert conn_by_block[bid]["outgoing"], f"У блока {bid!r} нет исходящих связей в таблице docs/producer_model.md"
+
+    producer_connections = {
+        "edges": conn_edges,
+        "by_block": conn_by_block,
+    }
 
     # 2. Подраздел "Файлы и поля данных в рантайме": 7-строчная таблица ролей + 4-колоночная HTML-таблица
     runtime_lines = _extract_section(md_text, "Файлы и поля данных в рантайме", level=3)
@@ -1005,7 +1076,7 @@ def _parse_producer_model(
         "empty_params_notes": empty_params_notes,
         "verified_fields_count": total_verified_fields,
     }
-    return producer_doc, data_sources_by_block, scenario_meta
+    return producer_doc, data_sources_by_block, scenario_meta, producer_connections
 
 
 def _parse_data_and_market() -> dict:
@@ -1731,7 +1802,7 @@ def main() -> None:
 
     readme_doc = _parse_readme()
     macro_doc = _parse_methodology()
-    producer_doc, data_sources_by_block, scenario_meta = _parse_producer_model(
+    producer_doc, data_sources_by_block, scenario_meta, producer_connections = _parse_producer_model(
         csv_headers, json_files, json_keys_by_file, lit_raw["sources"]
     )
     data_market_doc = _parse_data_and_market()
@@ -1805,6 +1876,7 @@ def main() -> None:
         "empirical": empirical,
         "reference_params": reference_params,
         "data_sources_by_block": data_sources_by_block,
+        "producer_connections": producer_connections,
     }
 
     serialized = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
@@ -1819,6 +1891,7 @@ def main() -> None:
         f"  SSOT checks OK: macro_versions={len(macro_doc['versions'])}, "
         f"macro_nodes={len(macro_doc['nodes'])}, "
         f"producer_blocks={len(producer_doc['blocks'])}, "
+        f"producer_connections={len(producer_connections['edges'])}, "
         f"param_blocks={len(reference_params['producer_blocks'])}, "
         f"verified_fields={producer_doc['verified_fields_count']}, "
         f"global_params={len(reference_params['global_market_params'])}, "
