@@ -662,6 +662,7 @@
     const titleEl = document.getElementById("citation-dialog-title");
     const bodyEl = document.getElementById("citation-dialog-body");
     const doiEl = document.getElementById("citation-dialog-doi");
+    const scholarEl = document.getElementById("citation-dialog-scholar");
 
     if (pillEl) pillEl.textContent = citation.short_source;
     if (locEl) {
@@ -680,6 +681,18 @@
         doiEl.removeAttribute("href");
         doiEl.removeAttribute("title");
         doiEl.hidden = true;
+      }
+    }
+    if (scholarEl) {
+      const safeScholar = String(citation.scholar_url || "").trim();
+      if (/^https:\/\/scholar\.google\.com\//i.test(safeScholar)) {
+        scholarEl.href = safeScholar;
+        scholarEl.title = safeScholar;
+        scholarEl.hidden = false;
+      } else {
+        scholarEl.removeAttribute("href");
+        scholarEl.removeAttribute("title");
+        scholarEl.hidden = true;
       }
     }
 

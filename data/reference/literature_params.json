@@ -7,6 +7,10 @@
     "eel2006": "Eliashberg, J., Elberse, A., & Leenders, M. A. A. M. (2006). The Motion Picture Industry: Critical Issues in Practice, Current Research, and New Research Directions. Marketing Science, 25(6), 638-661. https://doi.org/10.1287/mksc.1050.0177",
     "br2022": "Bertolotti, F., & Roman, S. (2022). Risk Sensitive Scheduling Strategies of Production Studios on the US Movie Market: An Agent-based Simulation. Intelligenza Artificiale, 16(1), 81-92. https://doi.org/10.3233/IA-210123; код и данные: https://doi.org/10.5281/zenodo.6027233"
   },
+  "source_scholar_urls": {
+    "vogel2020": "https://scholar.google.com/scholar?q=Vogel+%22Entertainment+Industry+Economics%3A+A+Guide+for+Financial+Analysis%22",
+    "dvw1996": "https://scholar.google.com/scholar?q=De+Vany+Walls+%22Bose-Einstein+Dynamics+and+Adaptive+Contracting+in+the+Motion+Picture+Industry%22"
+  },
   "production_timeline": {
     "pre_production_weeks": {
       "label": "Подготовка (препродакшн)",

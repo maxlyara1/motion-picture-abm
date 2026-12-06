@@ -46,6 +46,9 @@ def test_export_site_data_and_all_pdf_badges_resolve_to_citations() -> None:
         assert isinstance(cit.get("bibliographic"), str) and cit["bibliographic"].strip()
         assert isinstance(cit.get("location"), str) and cit["location"].strip()
         assert isinstance(cit.get("url"), str) and cit["url"].startswith("https://doi.org/")
+        assert isinstance(cit.get("scholar_url"), str) and cit["scholar_url"].startswith(
+            "https://scholar.google.com/scholar?q="
+        )
         quotes = cit.get("quotes") or []
         table = cit.get("table_excerpt")
         has_quotes = isinstance(quotes, list) and len(quotes) > 0 and all(

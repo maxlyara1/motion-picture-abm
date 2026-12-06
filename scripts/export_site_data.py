@@ -1192,12 +1192,20 @@ def _build_pdf_citations(lit: dict, sources_map: dict[str, str]) -> dict[str, di
     assert isinstance(raw_citations, dict) and raw_citations, (
         "Отсутствует непустой словарь pdf_citations в literature_params.json"
     )
+    scholar_urls = lit.get("source_scholar_urls")
+    assert isinstance(scholar_urls, dict) and scholar_urls, (
+        "Отсутствует непустой словарь source_scholar_urls в literature_params.json"
+    )
     compiled: dict[str, dict] = {}
     for cid, cdata in raw_citations.items():
         assert isinstance(cdata, dict), f"Некорректная запись цитаты {cid!r}"
         src_key = cdata.get("source")
         assert src_key in sources_map, f"Неизвестный источник {src_key!r} в pdf_citations[{cid!r}]"
         bib, url = _parse_source_bib_and_url(src_key, sources_map)
+        scholar_url = str(scholar_urls.get(src_key) or "").strip()
+        assert scholar_url.startswith("https://scholar.google.com/scholar?q="), (
+            f"Некорректный scholar_url={scholar_url!r} для источника {src_key!r}"
+        )
         location = str(cdata.get("location") or "").strip()
         assert location, f"Пустой location в pdf_citations[{cid!r}]"
         source_type = str(cdata.get("source_type") or "").strip()
@@ -1247,6 +1255,7 @@ def _build_pdf_citations(lit: dict, sources_map: dict[str, str]) -> dict[str, di
             "location": location,
             "bibliographic": bib,
             "url": url,
+            "scholar_url": scholar_url,
             "quotes": quotes,
             "table_excerpt": table_excerpt,
             "model_note": str(cdata.get("model_note") or "").strip(),

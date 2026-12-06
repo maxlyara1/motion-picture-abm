@@ -2324,11 +2324,20 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   background: var(--bg-card);
 }
 
-.citation-doi-link {
+.citation-footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.citation-doi-link,
+.citation-scholar-link {
   text-decoration: none;
   display: inline-flex;
   align-items: center;
