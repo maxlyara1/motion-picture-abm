@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Интерактивный прототип агентной модели производителя медиапродукта (v1.1): макросхемы V.1-V.3, параметры, эмпирика кинорынка США 1982-2020 и живой прогон 1982-1989.">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      var pref = "system";
+      try {
+        var saved = localStorage.getItem("abm-color-scheme");
+        if (saved === "light" || saved === "dark" || saved === "system") {
+          pref = saved;
+        }
+      } catch (e) {}
+      var isDark = pref === "dark" || (
+        pref === "system" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+      );
+      var resolved = isDark ? "dark" : "light";
+      root.dataset.themePref = pref;
+      root.dataset.theme = resolved;
+      if (meta) meta.content = resolved;
+    })();
+  </script>
+  <title>Агентная модель медиарынка | ИТМО</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Перейти к основному содержимому</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <a href="#main-content" class="itmo-brand-lockup" aria-label="Университет ИТМО - Агентная модель медиарынка">
+          <svg class="itmo-wordmark" viewBox="0 0 940 318" aria-hidden="true">
+            <circle cx="32" cy="31" r="31" class="itmo-dot" />
+            <rect x="1" y="83" width="62" height="231" class="itmo-glyph" />
+            <rect x="84" y="83" width="234" height="56" class="itmo-glyph" />
+            <rect x="169" y="138" width="62" height="176" class="itmo-glyph" />
+            <path d="M338 83H446L508 234L570 83H678V314H615V125L541 314H475L401 125V314H338Z" class="itmo-glyph" />
+            <path fill-rule="evenodd" d="M815.5 81A121.5 117.5 0 1 0 815.5 316A121.5 117.5 0 1 0 815.5 81ZM815.5 137A60.5 61.5 0 1 1 815.5 260A60.5 61.5 0 1 1 815.5 137Z" class="itmo-glyph" />
+          </svg>
+        </a>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1 id="site-title" class="site-title">Агентная модель производителя медиапродукта</h1>
+          <p id="site-subtitle" class="site-subtitle"></p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div
+          id="macro-tablist"
+          class="version-tabs"
+          role="tablist"
+          focusgroup="tablist nomemory"
+          aria-label="Уровни макросхемы кинорынка"
+        >
+          <button type="button" role="tab" id="tab-v1" data-version="v1" aria-selected="true" focusgroupstart>
+            V.1
+          </button>
+          <button type="button" role="tab" id="tab-v2" data-version="v2" aria-selected="false" tabindex="-1">
+            V.2
+          </button>
+          <button type="button" role="tab" id="tab-v3" data-version="v3" aria-selected="false" tabindex="-1">
+            V.3
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="open-data-dialog"
+          class="btn btn-secondary btn-header"
+          command="show-modal"
+          commandfor="data-dialog"
+        >
+          <svg class="btn-icon" viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="2" y="9" width="3" height="7" rx="1" fill="currentColor" />
+            <rect x="7.5" y="5" width="3" height="11" rx="1" fill="currentColor" />
+            <rect x="13" y="2" width="3" height="14" rx="1" fill="currentColor" />
+          </svg>
+          <span>Данные и параметры</span>
+        </button>
+
+        <div id="theme-switcher" class="theme-segmented" role="group" aria-label="Тема оформления">
+          <button type="button" class="theme-seg-btn" data-theme-choice="system" aria-pressed="true" title="Как в системе">
+            Авто
+          </button>
+          <button type="button" class="theme-seg-btn" data-theme-choice="light" aria-pressed="false" title="Светлая тема">
+            <svg class="seg-icon" viewBox="0 0 18 18" aria-hidden="true">
+              <circle cx="9" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <path d="M9 1.8V3.4M9 14.6V16.2M1.8 9H3.4M14.6 9H16.2M3.9 3.9L5 5M13 13L14.1 14.1M14.1 3.9L13 5M5 13L3.9 14.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span>Светлая</span>
+          </button>
+          <button type="button" class="theme-seg-btn" data-theme-choice="dark" aria-pressed="false" title="Темная тема">
+            <svg class="seg-icon" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M14.5 11.2A6 6 0 0 1 6.8 3.5a6.2 6.2 0 1 0 7.7 7.7Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+            <span>Темная</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main" tabindex="-1">
+    <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- МАКРО-ВИД (V.1 / V.2 / V.3) -->
+    <section id="macro-view" class="view-section" aria-label="Макросхема кинорынка">
+      <div class="macro-layout">
+        <div class="card stage-card macro-stage-card">
+          <div class="stage-header">
+            <div class="stage-heading">
+              <h2 id="macro-stage-title" class="stage-title"></h2>
+              <p id="macro-stage-subtitle" class="stage-subtitle"></p>
+            </div>
+            <div class="stage-status-pills">
+              <span class="pill pill-emerald">
+                <span class="dot dot-emerald" aria-hidden="true"></span>
+                Реализовано · v1.1
+              </span>
+              <span class="pill pill-amber">В v1.1 заглушка проката</span>
+              <span class="pill pill-blue">Этап v1.2 · планируется</span>
+              <span class="pill pill-muted">Внешний контур</span>
+            </div>
+          </div>
+
+          <div class="svg-stage-wrap macro-svg-wrap" id="macro-svg-container" role="tabpanel" aria-labelledby="tab-v1"></div>
+
+          <div class="stage-footer">
+            <div class="stage-footer-top">
+              <div id="macro-legend" class="legend-row" aria-label="Условные обозначения потоков"></div>
+              <span class="stage-hint">Клик по узлу: детали или вход в модель</span>
+            </div>
+            <div class="notes-inline" id="macro-notes-strip"></div>
+          </div>
+        </div>
+
+        <aside class="inspector-column" aria-label="Инспектор выбранного узла">
+          <div class="card inspector-card macro-inspector-card" id="macro-inspector"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ДЕТАЛИЗАЦИЯ ПРОИЗВОДИТЕЛЯ (v1.1) -->
+    <section id="producer-view" class="view-section" hidden aria-label="Модель агента Производитель медиапродукта">
+      <div class="producer-topbar card">
+        <div class="producer-crumb-group">
+          <button type="button" id="back-to-macro" class="btn btn-secondary btn-compact">
+            <span aria-hidden="true">&lt;-</span>
+            <span id="back-to-macro-label">Назад к V.1</span>
+          </button>
+          <div class="producer-heading-wrap">
+            <h2 class="producer-title">
+              <span id="producer-topbar-title">Производитель медиапродукта</span>
+              <span class="pill pill-emerald">v1.1</span>
+            </h2>
+            <p id="producer-entry-context" class="producer-subtitle"></p>
+          </div>
+        </div>
+
+        <div
+          id="producer-tablist"
+          class="inner-tabs"
+          role="tablist"
+          focusgroup="tablist nomemory"
+          aria-label="Режимы просмотра производителя"
+        >
+          <button type="button" role="tab" id="ptab-schema" data-ptab="schema" aria-selected="true" focusgroupstart>
+            Схема и данные
+          </button>
+          <button type="button" role="tab" id="ptab-sim" data-ptab="sim" aria-selected="false" tabindex="-1">
+            Живой прогон (1982-1989)
+          </button>
+        </div>
+      </div>
+
+      <!-- Вкладка 1: Схема и данные -->
+      <div id="panel-producer-schema" class="producer-tabpanel" role="tabpanel" aria-labelledby="ptab-schema">
+        <div class="producer-schema-layout">
+          <div class="card stage-card producer-stage-card">
+            <div class="stage-header stage-header-compact">
+              <div class="stage-heading">
+                <h3 id="producer-stage-title" class="stage-title"></h3>
+                <p id="producer-stage-subtitle" class="stage-subtitle">Кликните по блоку: Обзор, Параметры и Данные</p>
+              </div>
+              <span class="stage-hint">Наведение на стрелку: пояснение связи</span>
+            </div>
+            <div class="svg-stage-wrap producer-svg-wrap" id="producer-svg-container"></div>
+          </div>
+
+          <aside class="inspector-column" aria-label="Инспектор блока производителя">
+            <div class="card inspector-card producer-inspector" id="producer-inspector"></div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Вкладка 2: Живой прогон (1982-1989) -->
+      <div id="panel-producer-sim" class="producer-tabpanel" role="tabpanel" aria-labelledby="ptab-sim" hidden>
+        <div class="sim-layout">
+          <div class="card sim-controls-bar">
+            <div class="sim-scenarios" role="group" aria-label="Сценарий симуляции">
+              <button type="button" class="scenario-btn" data-scenario="base" aria-pressed="true"></button>
+              <button type="button" class="scenario-btn" data-scenario="stress_1y" aria-pressed="false"></button>
+              <button type="button" class="scenario-btn" data-scenario="imdb_weights" aria-pressed="false"></button>
+            </div>
+
+            <div class="sim-playback">
+              <button type="button" id="sim-play-btn" class="btn btn-primary btn-compact">Старт</button>
+              <button type="button" id="sim-reset-btn" class="btn btn-ghost btn-compact">Сброс</button>
+              <div class="scrubber-group">
+                <label for="week-scrubber" class="scrubber-label">
+                  <span id="scrubber-readout" class="tabular-nums">Неделя -</span>
+                </label>
+                <input
+                  type="range"
+                  id="week-scrubber"
+                  min="1"
+                  max="416"
+                  step="1"
+                  value="416"
+                >
+              </div>
+            </div>
+          </div>
+
+          <p id="sim-scenario-desc" class="sim-desc-line"></p>
+
+          <div class="kpi-grid" id="sim-kpi-grid"></div>
+
+          <div class="sim-charts-grid">
+            <div class="card chart-card sim-capital-card">
+              <div class="chart-head">
+                <div>
+                  <h3 id="sim-capital-title" class="chart-title"></h3>
+                  <p class="chart-subtitle">Недельная динамика резерва ($ млн) · при уходе ниже $0 - банкротство и возврат талантов в пул</p>
+                </div>
+                <span id="capital-chart-badge" class="pill pill-emerald">Все 7 студий активны</span>
+              </div>
+              <div id="capital-chart-wrap" class="chart-svg-wrap chart-svg-fill"></div>
+              <div id="capital-studio-legend" class="studio-legend-grid"></div>
+            </div>
+
+            <div class="sim-right-stack">
+              <div class="card chart-card sim-sub-card">
+                <div class="chart-head">
+                  <div>
+                    <h3 class="chart-title">Сезонность 52 недель (данные и модель v1.1)</h3>
+                    <p class="chart-subtitle">Индекс недельных сборов к среднегодовому уровню (1.0)</p>
+                  </div>
+                  <span id="season-corr-badge" class="pill pill-muted tabular-nums">корр. -</span>
+                </div>
+                <div id="sim-season-chart-wrap" class="chart-svg-wrap chart-svg-fill"></div>
+              </div>
+
+              <div class="card chart-card sim-sub-card">
+                <div class="chart-head">
+                  <div>
+                    <h3 id="sim-genre-title" class="chart-title"></h3>
+                    <p class="chart-subtitle">Доля фильмов с жанром (%), сравнение модели с эмпирикой эпохи</p>
+                  </div>
+                  <span id="genre-ref-badge" class="pill pill-muted">Ориентир: Топ-100 1980-х</span>
+                </div>
+                <div id="sim-genre-chart-wrap" class="chart-svg-wrap chart-svg-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ДАННЫЕ И ПАРАМЕТРЫ (нативный <dialog> с light-dismiss) -->
+  <dialog id="data-dialog" closedby="any" aria-labelledby="data-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div class="dialog-head-text">
+          <h1 id="data-dialog-title" class="dialog-title"></h1>
+          <p id="data-dialog-subtitle" class="dialog-subtitle"></p>
+        </div>
+
+        <div class="dialog-head-controls">
+          <div
+            id="dialog-tablist"
+            class="inner-tabs dialog-tabs"
+            role="tablist"
+            focusgroup="tablist nomemory"
+            aria-label="Разделы окна данных и параметров"
+          >
+            <button type="button" role="tab" id="dtab-empirical" data-dtab="empirical" aria-selected="true" focusgroupstart>
+              Эмпирика 1982-2020
+            </button>
+            <button type="button" role="tab" id="dtab-params" data-dtab="params" aria-selected="false" tabindex="-1">
+              Общие параметры среды
+            </button>
+          </div>
+
+          <form method="dialog">
+            <button type="submit" class="btn btn-ghost btn-compact" autofocus aria-label="Закрыть окно">
+              Закрыть
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="dialog-body">
+        <!-- Вкладка 1: Эмпирика 1982-2020 -->
+        <div id="dpanel-empirical" class="dialog-panel" role="tabpanel" aria-labelledby="dtab-empirical">
+          <div class="cleanliness-ribbon" id="empirical-cleanliness"></div>
+
+          <div class="empirical-charts-grid">
+            <div class="card mini-chart-card">
+              <div class="chart-head">
+                <div>
+                  <h2 id="emp-genre-title" class="chart-title"></h2>
+                  <p id="emp-genre-subtitle" class="chart-subtitle"></p>
+                </div>
+              </div>
+              <div id="emp-genre-pills" class="chip-row" role="group" aria-label="Выбор жанра для сравнения"></div>
+              <div id="emp-genre-chart" class="chart-svg-wrap"></div>
+            </div>
+
+            <div class="card mini-chart-card">
+              <div class="chart-head">
+                <div>
+                  <h2 id="emp-season-title" class="chart-title"></h2>
+                  <p id="emp-season-subtitle" class="chart-subtitle"></p>
+                </div>
+              </div>
+              <div id="emp-season-chart" class="chart-svg-wrap"></div>
+            </div>
+
+            <div class="card mini-chart-card">
+              <div class="chart-head">
+                <div>
+                  <h2 id="emp-mpaa-title" class="chart-title"></h2>
+                  <p id="emp-mpaa-subtitle" class="chart-subtitle"></p>
+                </div>
+              </div>
+              <div id="emp-mpaa-chart" class="chart-svg-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Вкладка 2: Общие параметры среды -->
+        <div id="dpanel-params" class="dialog-panel" role="tabpanel" aria-labelledby="dtab-params" hidden>
+          <div id="global-params-content"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./data.js"></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
