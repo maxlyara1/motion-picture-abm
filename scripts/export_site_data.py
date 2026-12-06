@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import csv
 import gzip
+import hashlib
 from html.parser import HTMLParser
 import json
 import re
@@ -1367,12 +1368,12 @@ def _build_reference_params(
     # либо собираем все записи и сортируем стабильно внутри блоков.
     # Чтобы соблюсти 1-owner без дублей и аккуратный порядок: сначала добавляем все из model_assumptions.json и lit_entries.
     global_order = [
-        "rental_share_us_mpaa_pct",
-        "studio_receipts_by_window_worldwide",
         "mpaa_average_cost_musd",
         "pa_to_negative_ratio_derived",
-        "ancillary_windows, studio_receipts_by_window_worldwide",
         "exhibition_terms.min_run_weeks",
+        "rental_share_us_mpaa_pct",
+        "studio_receipts_by_window_worldwide",
+        "ancillary_windows, studio_receipts_by_window_worldwide",
     ]
     global_by_key: dict[str, dict] = {}
 
@@ -1885,6 +1886,19 @@ def main() -> None:
 
     out_path = SITE_DIR / "data.js"
     out_path.write_text(f"window.ABM_SITE_DATA = {serialized};\n", encoding="utf-8")
+
+    # Автоматический cache-busting (?v=<sha256[:8]>) для styles.css, data.js и app.js в site/index.html
+    index_path = SITE_DIR / "index.html"
+    if index_path.exists():
+        html_text = index_path.read_text(encoding="utf-8")
+        for asset in ("styles.css", "data.js", "app.js"):
+            asset_hash = hashlib.sha256((SITE_DIR / asset).read_bytes()).hexdigest()[:8]
+            html_text = re.sub(
+                rf'(\./{re.escape(asset)})(?:\?v=[0-9a-f]{{8}})?',
+                rf'\1?v={asset_hash}',
+                html_text,
+            )
+        index_path.write_text(html_text, encoding="utf-8")
 
     print(f"Wrote {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")
     print(
