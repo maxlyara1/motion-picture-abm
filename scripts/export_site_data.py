@@ -1160,6 +1160,9 @@ def _format_assumption_value(key: str, val: object) -> str:
         return f"{cur} / весь IMDb" if val == "studio_profile" else f"{cur} / портфель студий"
     if isinstance(val, (int, float)):
         fval = float(val)
+        if key == "initial_capital_years":
+            n_int = int(round(fval))
+            return f"{_fmt_num(fval)} {_ru_plural(n_int, 'прокатный год', 'прокатных года', 'прокатных лет')}"
         if key.endswith("_years"):
             n_int = int(round(fval))
             return f"{_fmt_num(fval)} {_ru_plural(n_int, 'год', 'года', 'лет')}"
@@ -1875,7 +1878,7 @@ def _compute_block_stats(
             f"корреляция сезонности кассы с данными 1982-2019 = {base_sum['seasonality_corr']:.2f}."
         ),
         "capital_update": (
-            f"Стресс-тест (запас 1 год): банкротств {stress_sum['bankrupt_count']} из {stress_sum['total_studios']}"
+            f"Стресс-тест (горизонт 1 год): банкротств {stress_sum['bankrupt_count']} из {stress_sum['total_studios']}"
             + (f" ({bankrupt_desc})" if bankrupt_desc else "")
             + f", отменено {_fmt_int_ru(stress_sum['cancelled_projects_on_bankruptcy'])} проектов, "
             f"возвращено {_fmt_int_ru(stress_sum['talents_returned_on_bankruptcy'])} талантов."
